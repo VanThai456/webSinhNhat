@@ -1266,6 +1266,11 @@ export function StudioEditor({
     setTransientPageHeight({ blockId: session.blockId, heightRatio: nextRatio });
   }
 
+  function cancelHeightResize() {
+    heightResizeSessionRef.current = null;
+    setTransientPageHeight(null);
+  }
+
   function finishHeightResize(event: ReactPointerEvent<HTMLDivElement>) {
     const session = heightResizeSessionRef.current;
     if (!event.isPrimary || !session) return;
@@ -1627,16 +1632,40 @@ export function StudioEditor({
 
   function handleStagePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || !sessionRef.current) return;
-    const targetBlockId = sessionRef.current.blockId;
+    const active = sessionRef.current;
+    if (
+      active.mode === "drag" &&
+      Math.hypot(event.clientX - active.startX, event.clientY - active.startY) < 4
+    ) {
+      return;
+    }
+    const targetBlockId = active.blockId;
     const result = computePointerUpdate(event);
     if (!result) return;
     setTransient({ blockId: targetBlockId, layer: result.layer });
     setSnapGuides({ xCenter: result.xCenter, yCenter: result.yCenter });
   }
 
+  function cancelStagePointer() {
+    if (!sessionRef.current) return;
+    sessionRef.current = null;
+    setTransient(undefined);
+    setSnapGuides({ xCenter: false, yCenter: false });
+  }
+
   function finishStagePointer(event: ReactPointerEvent<HTMLDivElement>) {
     const active = sessionRef.current;
     if (!event.isPrimary || !active) return;
+
+    if (
+      active.mode === "drag" &&
+      Math.hypot(event.clientX - active.startX, event.clientY - active.startY) < 4
+    ) {
+      sessionRef.current = null;
+      setTransient(undefined);
+      setSnapGuides({ xCenter: false, yCenter: false });
+      return;
+    }
 
     const targetBlockId = active.blockId;
     const result = computePointerUpdate(event);
@@ -2957,7 +2986,7 @@ export function StudioEditor({
                     {renderedCanvas ? (
                       <div
                         className="relative"
-                        onPointerCancel={finishStagePointer}
+                        onPointerCancel={cancelStagePointer}
                         onPointerMove={handleStagePointerMove}
                         onPointerUp={finishStagePointer}
                         ref={(el) => {
@@ -3025,7 +3054,7 @@ export function StudioEditor({
                         <div
                           aria-label="Kéo lên hoặc xuống để chỉnh chiều dài thiệp"
                           className="group/height relative z-20 flex h-8 cursor-ns-resize touch-none select-none items-center justify-center gap-2 border-t border-sage-200/80 bg-[#faf8f4] text-[11px] font-medium text-sage-800 transition hover:bg-sage-100"
-                          onPointerCancel={finishHeightResize}
+                          onPointerCancel={cancelHeightResize}
                           onPointerDown={(event) =>
                             startHeightResize(event, renderedCanvas)
                           }

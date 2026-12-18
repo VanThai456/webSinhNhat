@@ -322,6 +322,12 @@ export function StudioCanvas({
   const heightRatio = getBlockHeightRatio(block);
   const [moreMenuLayerId, setMoreMenuLayerId] = useState<string | null>(null);
   const [orderEditLayerId, setOrderEditLayerId] = useState<string | null>(null);
+  const touchTapRef = useRef<{
+    id: string;
+    pointerId: number;
+    x: number;
+    y: number;
+  } | null>(null);
 
   function handleGuestLayerAction(
     event: ReactMouseEvent<HTMLElement>,
@@ -535,10 +541,42 @@ export function StudioCanvas({
                 setMoreMenuLayerId(null);
                 setOrderEditLayerId(null);
               }
+              if (event.pointerType === "touch" && !isSelected) {
+                touchTapRef.current = {
+                  id: layer.id,
+                  pointerId: event.pointerId,
+                  x: event.clientX,
+                  y: event.clientY,
+                };
+                return;
+              }
+              touchTapRef.current = null;
               onSelect?.(layer.id);
               if (!isLocked) {
                 onStartDrag?.(event, layer);
               }
+            }}
+            onPointerUp={(event) => {
+              const pendingTap = touchTapRef.current;
+              if (
+                pendingTap &&
+                pendingTap.id === layer.id &&
+                pendingTap.pointerId === event.pointerId
+              ) {
+                touchTapRef.current = null;
+                if (
+                  Math.hypot(
+                    event.clientX - pendingTap.x,
+                    event.clientY - pendingTap.y,
+                  ) <= 8
+                ) {
+                  event.stopPropagation();
+                  onSelect?.(layer.id);
+                }
+              }
+            }}
+            onPointerCancel={() => {
+              touchTapRef.current = null;
             }}
             role="button"
             style={{

@@ -5,8 +5,18 @@ import { InteriorHeading } from "@/components/interior-heading";
 import { contactInfo } from "@/lib/site-navigation";
 
 export const metadata: Metadata = {
-  title: "Liên hệ | LiveBday",
-  description: "Thông tin liên hệ và biểu mẫu hỗ trợ của LiveBday.",
+  alternates: {
+    canonical: "/lien-he",
+  },
+  description:
+    "Liên hệ hỗ trợ tạo thiệp mời sinh nhật online, gắn bản đồ Google Maps, thanh toán nâng cấp hoặc đặt thiết kế thiệp riêng tại LiveBday.",
+  openGraph: {
+    description:
+      "Thông tin liên hệ, Zalo, email và biểu mẫu hỗ trợ khách hàng của LiveBday.",
+    title: "Liên hệ & Hỗ trợ | LiveBday",
+    url: "/lien-he",
+  },
+  title: "Liên hệ",
 };
 
 const SUPPORT_NOTES = [

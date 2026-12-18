@@ -2,12 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GsapStaggerGroup } from "@/components/gsap-stagger-group";
 import { InteriorHeading } from "@/components/interior-heading";
+import { JsonLd } from "@/components/json-ld";
 import { PricingPlansSection } from "@/components/pricing-plans-section";
 
 export const metadata: Metadata = {
-  title: "Bảng giá | LiveBday",
+  alternates: {
+    canonical: "/bang-gia",
+  },
   description:
-    "Thông tin các gói Free, Basic và Pro cho dịch vụ tạo thiệp mời sinh nhật trực tuyến tại LiveBday.",
+    "Bảng giá tạo thiệp mời sinh nhật online LiveBday: Gói Free (0đ, 1 tuần), Gói Basic (49.000 đ, 2 tháng) và Gói Pro (99.000 đ, 1 năm, phản hồi không giới hạn).",
+  openGraph: {
+    description:
+      "So sánh quyền lợi gói Free, Basic (49k) và Pro (99k) để tạo và chia sẻ thiệp mời sinh nhật trực tuyến.",
+    title: "Bảng giá gói Free, Basic (49k) & Pro (99k) | LiveBday",
+    url: "/bang-gia",
+  },
+  title: "Bảng giá gói tạo thiệp",
 };
 
 const INCLUDED_FEATURES = [
@@ -36,8 +46,22 @@ const PRICING_FAQS = [
 ];
 
 export default function PricingPage() {
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: PRICING_FAQS.map((faq) => ({
+      "@type": "Question",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+      name: faq.question,
+    })),
+  };
+
   return (
     <main>
+      <JsonLd data={faqJsonLd} />
       <InteriorHeading
         action={
           <Link

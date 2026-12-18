@@ -27,7 +27,11 @@ import {
   Prata,
   Quicksand,
 } from "next/font/google";
+import Script from "next/script";
+import nangHongOgCover from "@/assets/image/NangHong.png";
 import { AuthProvider } from "../components/auth-provider";
+import { JsonLd } from "../components/json-ld";
+import { buildAbsoluteUrl, getSiteUrl, SITE_NAME } from "../lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -187,37 +191,93 @@ const fraunces = Fraunces({
   weight: ["500", "700"],
 });
 
-function resolveMetadataBase(): URL {
-  const candidate =
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL.trim()}` : "");
-
-  if (candidate) {
-    try {
-      return new URL(
-        candidate.startsWith("http") ? candidate : `https://${candidate}`,
-      );
-    } catch {
-      // Dùng localhost khi biến môi trường chưa đúng định dạng URL
-    }
-  }
-
-  return new URL("http://localhost:3000");
-}
+const googleSiteVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const rawGaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
+const gaMeasurementId = /^G-[A-Z0-9]+$/i.test(rawGaId) ? rawGaId : "";
 
 export const metadata: Metadata = {
-  metadataBase: resolveMetadataBase(),
-  title: "LiveBday",
-  description: "Tạo và chia sẻ thiệp mời sinh nhật.",
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: "LiveBday — Tạo Thiệp Mời Sinh Nhật Online Đẹp & Hiện Đại",
+    template: "%s | LiveBday",
+  },
+  description:
+    "Tạo thiệp mời sinh nhật online miễn phí gửi Zalo trong vài phút. 25 mẫu đẹp theo độ tuổi, có nhạc nền, bản đồ Google Maps và thống kê khách xác nhận tham dự.",
+  keywords: [
+    "tạo thiệp mời sinh nhật online",
+    "thiệp sinh nhật điện tử",
+    "làm thiệp mời sinh nhật miễn phí",
+    "thiệp mời thôi nôi online",
+    "thiệp sinh nhật gửi zalo",
+    "LiveBday",
+  ],
+  openGraph: {
+    images: [
+      {
+        alt: "LiveBday — Thiệp mời sinh nhật trực tuyến",
+        height: nangHongOgCover.height,
+        url: nangHongOgCover.src,
+        width: nangHongOgCover.width,
+      },
+    ],
+    locale: "vi_VN",
+    siteName: SITE_NAME,
+    title: "LiveBday — Tạo Thiệp Mời Sinh Nhật Online Đẹp & Hiện Đại",
+    type: "website",
+    description:
+      "Tạo thiệp mời sinh nhật online có nhạc nền, bản đồ Google Maps và nhận phản hồi khách mời theo thời gian thực.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    description:
+      "25 mẫu thiệp mời sinh nhật online đẹp theo độ tuổi, dễ chỉnh ảnh, lời chúc, nhạc nền và gửi link qua Zalo.",
+    images: [nangHongOgCover.src],
+    title: "LiveBday — Tạo Thiệp Mời Sinh Nhật Online",
+  },
+  ...(googleSiteVerification
+    ? { verification: { google: googleSiteVerification } }
+    : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    description:
+      "Nền tảng tạo và chia sẻ thiệp mời sinh nhật trực tuyến tại Việt Nam.",
+    logo: buildAbsoluteUrl("/icon.png"),
+    name: SITE_NAME,
+    url: getSiteUrl(),
+  };
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    inLanguage: "vi-VN",
+    name: SITE_NAME,
+    url: getSiteUrl(),
+  };
+
   return (
     <html
       lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} ${beVietnamPro.variable} ${lora.variable} ${quicksand.variable} ${dancingScript.variable} ${greatVibes.variable} ${patrickHand.variable} ${playfair.variable} ${cormorant.variable} ${pacifico.variable} ${oswald.variable} ${comfortaa.variable} ${charm.variable} ${pinyonScript.variable} ${allura.variable} ${alexBrush.variable} ${monteCarlo.variable} ${mali.variable} ${pangolin.variable} ${itim.variable} ${baloo2.variable} ${lobster.variable} ${amaticSc.variable} ${prata.variable} ${fraunces.variable} h-full scroll-pt-24 antialiased`}
     >
       <body className="flex min-h-full flex-col bg-[#faf8f4] text-[#1f2d27]">
+        <JsonLd data={organizationJsonLd} />
+        <JsonLd data={websiteJsonLd} />
+        {gaMeasurementId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="livebday-ga4" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaMeasurementId}');`}
+            </Script>
+          </>
+        ) : null}
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

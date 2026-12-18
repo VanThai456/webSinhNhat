@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -15,6 +16,12 @@ import {
 } from "@/lib/invitation-catalog";
 import { getPlanLimits, normalizePlanTier } from "@/lib/plans";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  description: "Trình thiết kế và chỉnh sửa thiệp mời sinh nhật trực tuyến LiveBday.",
+  robots: { follow: false, index: false },
+  title: "Thiết kế thiệp mời",
+};
 
 type InvitationBuilderPageProps = {
   params: Promise<{ templateId: string }>;

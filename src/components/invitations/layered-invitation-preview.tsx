@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   getSafeHttpUrl,
@@ -121,8 +122,18 @@ export function LayeredInvitationPreview({
         })}
       </div>
       {showBranding ? (
-        <div className="border-t border-sage-100/80 bg-[#faf8f4]/90 px-4 py-2 text-center text-[11px] font-medium text-sage-900/55">
-          Thiết kế thiệp trực tuyến tại <span className="font-semibold text-sage-800">LiveBday</span>
+        <div className="border-t border-sage-100/80 bg-[#faf8f4]/90 px-4 py-2 text-center text-[11px] font-medium text-sage-900/60">
+          <Link
+            className="inline-flex items-center gap-1 transition-colors hover:text-sage-950"
+            href="/"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <span>Thiết kế thiệp trực tuyến miễn phí tại</span>
+            <span className="font-semibold text-sage-800 underline decoration-sage-300 underline-offset-2">
+              LiveBday
+            </span>
+          </Link>
         </div>
       ) : null}
     </article>

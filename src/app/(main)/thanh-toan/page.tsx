@@ -7,9 +7,10 @@ import { CheckoutPanel } from "@/components/checkout-panel";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Thanh toán nâng cấp gói | LiveBday",
   description:
     "Thanh toán qua mã QR ngân hàng cho gói Basic (49.000 ₫) hoặc gói Pro (99.000 ₫) với hiệu lực 10 phút cho từng giao dịch.",
+  robots: { follow: false, index: false },
+  title: "Thanh toán nâng cấp gói",
 };
 
 type CheckoutPageProps = {

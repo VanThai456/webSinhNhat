@@ -5,8 +5,9 @@ import { LoginForm } from "@/components/login-form";
 import cover from "@/assets/image/NangHong.png";
 
 export const metadata: Metadata = {
-  title: "Đăng nhập | LiveBday",
   description: "Đăng nhập để quản lý và cá nhân hóa thiệp mời sinh nhật của bạn.",
+  robots: { follow: false, index: false },
+  title: "Đăng nhập",
 };
 
 export default function LoginPage() {

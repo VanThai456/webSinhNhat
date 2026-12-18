@@ -1,12 +1,58 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GsapStaggerGroup } from "@/components/gsap-stagger-group";
+import { JsonLd } from "@/components/json-ld";
 import { SamplePhoneMockup } from "@/components/sample-phone-mockup";
 import { categories, sampleInvitations } from "@/lib/invitation-catalog";
+import { buildAbsoluteUrl } from "@/lib/seo";
+import { getTemplateCover } from "@/lib/template-covers";
 
 type SamplePageProps = {
   params: Promise<{ id: string }>;
 };
+
+export async function generateMetadata({
+  params,
+}: SamplePageProps): Promise<Metadata> {
+  const { id } = await params;
+  const sample = sampleInvitations.find((item) => item.id === id);
+
+  if (!sample) {
+    return {
+      title: "Mẫu thiệp sinh nhật",
+    };
+  }
+
+  const category = categories.find((item) => item.slug === sample.categorySlug);
+  const cover = sample.coverImage ?? getTemplateCover(sample.id);
+  const categoryLabel = category
+    ? `${category.name} (${category.age})`
+    : "Thiệp sinh nhật";
+  const description = `Xem thử và tùy chỉnh mẫu thiệp sinh nhật online "${sample.name}" thuộc nhóm ${categoryLabel} — "${sample.headline}". Hỗ trợ đổi ảnh, nhạc nền, Google Maps và phản hồi khách mời.`;
+
+  return {
+    alternates: {
+      canonical: `/mau/${sample.id}`,
+    },
+    description,
+    openGraph: {
+      description,
+      images: [
+        {
+          alt: `Mẫu thiệp ${sample.name} - ${categoryLabel}`,
+          height: cover.height,
+          url: cover.src,
+          width: cover.width,
+        },
+      ],
+      title: `Mẫu thiệp ${sample.name} (${categoryLabel}) | LiveBday`,
+      type: "website",
+      url: `/mau/${sample.id}`,
+    },
+    title: `Mẫu thiệp ${sample.name} — ${categoryLabel}`,
+  };
+}
 
 type FeatureIconId =
   | "rsvp"
@@ -73,8 +119,40 @@ export default async function SamplePage({ params }: SamplePageProps) {
     notFound();
   }
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        item: buildAbsoluteUrl("/"),
+        name: "Trang chủ",
+        position: 1,
+      },
+      {
+        "@type": "ListItem",
+        item: buildAbsoluteUrl("/mau"),
+        name: "Mẫu thiệp",
+        position: 2,
+      },
+      {
+        "@type": "ListItem",
+        item: buildAbsoluteUrl(`/mau?danhMuc=${category.slug}`),
+        name: category.name,
+        position: 3,
+      },
+      {
+        "@type": "ListItem",
+        item: buildAbsoluteUrl(`/mau/${sample.id}`),
+        name: sample.name,
+        position: 4,
+      },
+    ],
+  };
+
   return (
     <main>
+      <JsonLd data={breadcrumbJsonLd} />
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <nav
           aria-label="Đường dẫn trang"

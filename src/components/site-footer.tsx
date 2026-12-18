@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/assets/image/logo_5.jpg";
-import { contactInfo } from "../lib/site-navigation";
+import { contactInfo, navItems } from "../lib/site-navigation";
 
 export function SiteFooter() {
   return (
@@ -31,34 +31,51 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="md:text-right">
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-sage-700">
-              Thông tin liên hệ
-            </h2>
-            <dl className="mt-2.5 space-y-1.5 text-sm text-sage-950/75">
-              <div>
-                <dt className="inline text-sage-950/55">Hotline / Zalo: </dt>
-                <dd className="inline font-semibold text-sage-950">
-                  <a
-                    className="hover:text-sage-700"
-                    href={`tel:${contactInfo.phone.replace(/\s+/g, "")}`}
-                  >
-                    {contactInfo.phone}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="inline text-sage-950/55">Email: </dt>
-                <dd className="inline font-semibold text-sage-950">
-                  <a
-                    className="hover:text-sage-700"
-                    href={`mailto:${contactInfo.email}`}
-                  >
-                    {contactInfo.email}
-                  </a>
-                </dd>
-              </div>
-            </dl>
+          <div className="space-y-4 md:text-right">
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-sage-700">
+                Thông tin liên hệ
+              </h2>
+              <dl className="mt-2.5 space-y-1.5 text-sm text-sage-950/75">
+                <div>
+                  <dt className="inline text-sage-950/55">Hotline / Zalo: </dt>
+                  <dd className="inline font-semibold text-sage-950">
+                    <a
+                      className="hover:text-sage-700"
+                      href={`tel:${contactInfo.phone.replace(/\s+/g, "")}`}
+                    >
+                      {contactInfo.phone}
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline text-sage-950/55">Email: </dt>
+                  <dd className="inline font-semibold text-sage-950">
+                    <a
+                      className="hover:text-sage-700"
+                      href={`mailto:${contactInfo.email}`}
+                    >
+                      {contactInfo.email}
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <nav
+              aria-label="Liên kết nhanh"
+              className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-sage-800 md:justify-end"
+            >
+              {navItems.map((item) => (
+                <Link
+                  className="hover:text-sage-950 hover:underline"
+                  href={item.href}
+                  key={item.href}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
 

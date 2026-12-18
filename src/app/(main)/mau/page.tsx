@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +10,45 @@ import { categories, sampleInvitations } from "@/lib/invitation-catalog";
 type TemplatesPageProps = {
   searchParams: Promise<{ danhMuc?: string }>;
 };
+
+export async function generateMetadata({
+  searchParams,
+}: TemplatesPageProps): Promise<Metadata> {
+  const { danhMuc } = await searchParams;
+  const selectedCategory = categories.find(
+    (category) => category.slug === danhMuc,
+  );
+
+  if (selectedCategory) {
+    return {
+      alternates: {
+        canonical: `/mau?danhMuc=${selectedCategory.slug}`,
+      },
+      description: `Khám phá các mẫu thiệp mời sinh nhật online chủ đề ${selectedCategory.name} (${selectedCategory.age}): dễ đổi ảnh, lời chúc, nhạc nền và gửi link qua Zalo.`,
+      openGraph: {
+        description: `Bộ sưu tập mẫu thiệp sinh nhật ${selectedCategory.name} (${selectedCategory.age}) tại LiveBday.`,
+        title: `Mẫu thiệp sinh nhật ${selectedCategory.name} (${selectedCategory.age})`,
+        url: `/mau?danhMuc=${selectedCategory.slug}`,
+      },
+      title: `Mẫu thiệp ${selectedCategory.name} (${selectedCategory.age})`,
+    };
+  }
+
+  return {
+    alternates: {
+      canonical: "/mau",
+    },
+    description:
+      "Thư viện 25 mẫu thiệp mời sinh nhật online đẹp theo từng độ tuổi (Thôi nôi, Trẻ em, Thiếu niên, Trẻ trung, Người lớn), xem thử trực tiếp và tùy chỉnh ngay.",
+    openGraph: {
+      description:
+        "25 mẫu thiệp mời sinh nhật trực tuyến có nhạc nền, Google Maps và phản hồi khách mời.",
+      title: "Thư viện 25 mẫu thiệp mời sinh nhật online | LiveBday",
+      url: "/mau",
+    },
+    title: "Mẫu thiệp sinh nhật online",
+  };
+}
 
 export default function TemplatesPage({ searchParams }: TemplatesPageProps) {
   return (

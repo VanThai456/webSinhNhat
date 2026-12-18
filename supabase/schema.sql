@@ -271,21 +271,7 @@
     execute function public.sync_profile_upgrade_from_transaction();
 
   -- ============================================================================
-  -- 3. BẢNG MẪU THIỆP YÊU THÍCH (favorite_templates)
-  -- ============================================================================
-  create table if not exists public.favorite_templates (
-    id uuid primary key default gen_random_uuid(),
-    user_id uuid not null references auth.users(id) on delete cascade,
-    template_id text not null,
-    created_at timestamptz not null default now(),
-    unique (user_id, template_id)
-  );
-
-  create index if not exists favorite_templates_user_created_idx
-    on public.favorite_templates (user_id, created_at desc);
-
-  -- ============================================================================
-  -- 4. BẢNG THIỆP CỦA KHÁCH HÀNG (invitations)
+  -- 3. BẢNG THIỆP CỦA KHÁCH HÀNG (invitations)
   -- ============================================================================
   create table if not exists public.invitations (
     id uuid primary key default gen_random_uuid(),
@@ -495,9 +481,6 @@
   revoke all on public.transactions from anon, authenticated;
   grant select, insert on public.transactions to authenticated;
 
-  revoke all on public.favorite_templates from anon, authenticated;
-  grant select, insert, delete on public.favorite_templates to authenticated;
-
   revoke all on public.invitations from anon, authenticated;
   grant select on public.invitations to anon;
   grant select, insert, update, delete on public.invitations to authenticated;
@@ -508,7 +491,6 @@
 
   alter table public.profiles enable row level security;
   alter table public.transactions enable row level security;
-  alter table public.favorite_templates enable row level security;
   alter table public.invitations enable row level security;
   alter table public.rsvps enable row level security;
 
@@ -551,28 +533,6 @@
         or (plan_tier = 'pro' and amount = 99000)
       )
     );
-
-  -- Policy: favorite_templates
-  drop policy if exists "Users can view own favorite templates" on public.favorite_templates;
-  create policy "Users can view own favorite templates"
-    on public.favorite_templates
-    for select
-    to authenticated
-    using (auth.uid() = user_id);
-
-  drop policy if exists "Users can add favorite templates" on public.favorite_templates;
-  create policy "Users can add favorite templates"
-    on public.favorite_templates
-    for insert
-    to authenticated
-    with check (auth.uid() = user_id);
-
-  drop policy if exists "Users can remove own favorite templates" on public.favorite_templates;
-  create policy "Users can remove own favorite templates"
-    on public.favorite_templates
-    for delete
-    to authenticated
-    using (auth.uid() = user_id);
 
   -- Policy: invitations
   drop policy if exists "Public can view published invitations" on public.invitations;

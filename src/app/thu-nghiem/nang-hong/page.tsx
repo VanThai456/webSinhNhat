@@ -5,8 +5,9 @@ import { sampleInvitations } from "@/lib/invitation-catalog";
 import { createDemoConfigForSample } from "@/lib/sample-experience";
 
 export const metadata: Metadata = {
-  title: "Xem thử Nắng hồng | LiveBday",
   description: "Bản trải nghiệm mẫu thiệp thôi nôi Nắng hồng.",
+  robots: { follow: false, index: false },
+  title: "Xem thử Nắng hồng",
 };
 
 const nangHongSample = sampleInvitations[0];

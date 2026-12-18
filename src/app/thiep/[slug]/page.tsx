@@ -59,7 +59,8 @@ export async function generateMetadata({
 
   if (!env) {
     return {
-      title: "Thiệp mời sinh nhật | LiveBday",
+      robots: { follow: false, index: false },
+      title: "Thiệp mời sinh nhật",
     };
   }
 
@@ -88,8 +89,9 @@ export async function generateMetadata({
 
   if (!row) {
     return {
-      title: "Thiệp mời sinh nhật | LiveBday",
       description: "Mời bạn xem thiệp mời sinh nhật và xác nhận tham dự.",
+      robots: { follow: false, index: false },
+      title: "Thiệp mời sinh nhật",
     };
   }
 
@@ -101,17 +103,18 @@ export async function generateMetadata({
   const ogImageUrl = extractOgImageUrl(row.config);
 
   return {
-    title: `Thiệp mời sinh nhật ${name} | LiveBday`,
     description:
       descriptionParts.join(" · ") ||
       "Mời bạn mở thiệp và xác nhận tham dự.",
     openGraph: {
-      title: `Thiệp mời sinh nhật ${name}`,
       description:
         descriptionParts.join(" · ") ||
         "Mời bạn mở thiệp và xác nhận tham dự.",
+      title: `Thiệp mời sinh nhật ${name}`,
       ...(ogImageUrl ? { images: [{ url: ogImageUrl }] } : {}),
     },
+    robots: { follow: false, index: false },
+    title: `Thiệp mời sinh nhật ${name}`,
   };
 }
 
@@ -151,8 +154,6 @@ async function PublicInvitationLoader({
       </section>
     );
   }
-
-  await purgeExpiredInvitations();
 
   const { data } = await supabase
     .from("invitations")

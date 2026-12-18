@@ -24,13 +24,15 @@ export async function generateMetadata({
 
   if (!sample) {
     return {
-      title: "Xem thử mẫu thiệp | LiveBday",
+      robots: { follow: false, index: false },
+      title: "Xem thử mẫu thiệp",
     };
   }
 
   return {
-    title: `Xem thử ${sample.name} | LiveBday`,
     description: `Bản trải nghiệm mẫu thiệp ${sample.name} — ${sample.ageLine}.`,
+    robots: { follow: false, index: false },
+    title: `Xem thử ${sample.name}`,
   };
 }
 

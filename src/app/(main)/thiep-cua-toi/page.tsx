@@ -4,9 +4,10 @@ import { InteriorHeading } from "@/components/interior-heading";
 import { MyInvitationsDashboard } from "@/components/invitations/my-invitations-dashboard";
 
 export const metadata: Metadata = {
-  title: "Thiệp của tôi | LiveBday",
   description:
     "Quản lý thiệp mời đã lưu, theo dõi hạn còn lại, bật tắt link chia sẻ và xem phản hồi của khách mời.",
+  robots: { follow: false, index: false },
+  title: "Thiệp của tôi",
 };
 
 export default function MyInvitationsPage() {

@@ -124,8 +124,11 @@ function verifyWebhookRequest(
 }
 
 function extractOrderCode(text: string): string | null {
-  const match = text.toUpperCase().match(/\bTM[A-Z0-9]{6,12}\b/);
-  return match ? match[0] : null;
+  const upper = text.toUpperCase();
+  const bounded = upper.match(/\bTM[A-Z0-9]{6,12}\b/);
+  if (bounded) return bounded[0];
+  const compactMatch = upper.match(/TM[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}/);
+  return compactMatch ? compactMatch[0] : null;
 }
 
 export async function POST(request: Request) {

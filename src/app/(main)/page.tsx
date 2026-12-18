@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import lon1 from "@/assets/image/Lon.jpeg";
@@ -8,12 +9,32 @@ import treTrung1 from "@/assets/image/TreTrung.jpeg";
 import treTrung2 from "@/assets/image/TreTrung2.jpeg";
 import { HomeGsapChoreography } from "@/components/home-gsap-choreography";
 import { HomeHero } from "@/components/home-hero";
+import { JsonLd } from "@/components/json-ld";
 import { TemplateGalleryGrid } from "@/components/template-gallery-grid";
 import {
   categories,
   sampleInvitations,
   type CategorySlug,
 } from "@/lib/invitation-catalog";
+import { getSiteUrl, SITE_NAME } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+  description:
+    "Tạo thiệp mời sinh nhật online miễn phí gửi qua Zalo, Messenger trong vài phút. Hơn 25 mẫu theo mọi độ tuổi (thôi nôi, trẻ em, thiếu niên, người lớn), có nhạc nền, Google Maps và bảng theo dõi phản hồi khách mời.",
+  openGraph: {
+    description:
+      "Chọn mẫu thiệp sinh nhật online theo độ tuổi hoặc tự phối bố cục, gắn nhạc nền, bản đồ Google Maps và nhận xác nhận tham dự.",
+    title: "LiveBday — Tạo Thiệp Mời Sinh Nhật Online Đẹp & Có Nhạc Nền",
+    type: "website",
+    url: "/",
+  },
+  title: {
+    absolute: "LiveBday — Tạo Thiệp Mời Sinh Nhật Online Đẹp & Miễn Phí",
+  },
+};
 
 // Thay 5 ảnh cho 5 độ tuổi + ảnh khung Tự phối tại đây khi bạn gửi ảnh mới
 const CUSTOM_BUILDER_PREVIEW_IMAGE = treTrung2;
@@ -155,8 +176,42 @@ const HOME_FAQS = [
 ];
 
 export default function Home() {
+  const softwareJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    applicationCategory: "DesignApplication",
+    description:
+      "Công cụ thiết kế và chia sẻ thiệp mời sinh nhật trực tuyến với 25 mẫu sẵn theo độ tuổi, nhạc nền, Google Maps và phản hồi khách mời.",
+    inLanguage: "vi-VN",
+    name: SITE_NAME,
+    offers: {
+      "@type": "AggregateOffer",
+      highPrice: "99000",
+      lowPrice: "0",
+      offerCount: "3",
+      priceCurrency: "VND",
+    },
+    operatingSystem: "Web",
+    url: getSiteUrl(),
+  };
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: HOME_FAQS.map((faq) => ({
+      "@type": "Question",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+      name: faq.question,
+    })),
+  };
+
   return (
     <main>
+      <JsonLd data={softwareJsonLd} />
+      <JsonLd data={faqJsonLd} />
       <HomeHero />
 
       <HomeGsapChoreography>

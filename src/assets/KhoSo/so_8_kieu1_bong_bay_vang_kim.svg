@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <linearGradient id="g1_8" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF8D6"/>
+      <stop offset="28%" stop-color="#FFD166"/>
+      <stop offset="68%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <filter id="sh1_8" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#92400E" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <!-- Nút thắt bóng bay bên dưới -->
+  <polygon points="142,282 158,282 150,298" fill="#B45309"/>
+  <path d="M150,296 Q142,315 152,330" stroke="#D97706" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Thân bóng số ánh kim -->
+  <g filter="url(#sh1_8)">
+    <path d="M150,65 C192,65 218,88 218,120 C218,142 205,158 188,167 C210,177 226,196 226,224 C226,262 196,285 150,285 C104,285 74,262 74,224 C74,196 90,177 112,167 C95,158 82,142 82,120 C82,88 108,65 150,65 Z M150,101 C134,101 124,110 124,124 C124,138 134,148 150,148 C166,148 176,138 176,124 C176,110 166,101 150,101 Z M150,185 C130,185 118,198 118,218 C118,238 130,249 150,249 C170,249 182,238 182,218 C182,198 170,185 150,185 Z" fill-rule="evenodd" fill="url(#g1_8)" stroke="#D97706" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <!-- Viền sáng phồng 3D bên trong -->
+  <path d="M104,112 C108,92 124,82 146,80" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
+  <circle cx="195" cy="95" r="4" fill="#FFFFFF" opacity="0.85"/>
+  <!-- Ngôi sao lấp lánh -->
+  <path d="M228,72 Q232,84 244,88 Q232,92 228,104 Q224,92 212,88 Q224,84 228,72 Z" fill="#FDE68A"/>
+</svg>

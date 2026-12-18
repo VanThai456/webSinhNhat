@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380">
+  <defs>
+    <radialGradient id="bgGlow_10" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE5EC" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFE5EC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Bóng đổ mặt đất -->
+  <ellipse cx="160" cy="336" rx="68" ry="12" fill="#DEE2E6"/>
+  <circle cx="160" cy="190" r="135" fill="url(#bgGlow_10)"/>
+
+  <g transform="translate(0, 0) rotate(-5 160 200)">
+    
+    <!-- Chân & Giày -->
+    <path d="M145,245 L125,318 L110,318" stroke="#1D3557" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M175,245 Q205,275 185,305 L198,308" stroke="#1D3557" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <!-- Tay -->
+    <path d="M130,175 Q90,165 85,130" stroke="#F1C27D" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M190,175 Q230,195 220,220" stroke="#F1C27D" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <!-- Trang phục thân -->
+    
+      <path d="M132,165 L188,165 L194,248 L126,248 Z" fill="#F72585"/>
+      <path d="M148,165 L160,178 L172,165" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    
+    <!-- Cổ & Đầu -->
+    <rect x="151" y="148" width="18" height="20" rx="6" fill="#F1C27D"/>
+    <circle cx="160" cy="115" r="44" fill="#F1C27D"/>
+    <!-- Tai -->
+    <circle cx="115" cy="118" r="8" fill="#F1C27D"/>
+    <circle cx="205" cy="118" r="8" fill="#F1C27D"/>
+    <!-- Má hồng -->
+    <ellipse cx="134" cy="128" rx="8" ry="4.5" fill="#FF8FA3" opacity="0.65"/>
+    <ellipse cx="186" cy="128" rx="8" ry="4.5" fill="#FF8FA3" opacity="0.65"/>
+    
+      <circle cx="144" cy="118" r="4.5" fill="#2B2D42"/>
+      <circle cx="142.5" cy="116.5" r="1.5" fill="#FFFFFF"/>
+      <circle cx="176" cy="118" r="4.5" fill="#2B2D42"/>
+      <circle cx="174.5" cy="116.5" r="1.5" fill="#FFFFFF"/>
+    
+    <path d="M150,132 Q160,142 170,132" stroke="#C9184A" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    
+        <g fill="#2B2D42">
+          <circle cx="120" cy="95" r="14"/><circle cx="140" cy="82" r="15"/><circle cx="160" cy="78" r="16"/>
+          <circle cx="180" cy="82" r="15"/><circle cx="200" cy="95" r="14"/>
+        </g>
+    
+        <g transform="translate(160, 74)">
+          <polygon points="-24,6 -28,-16 -12,-4 0,-22 12,-4 28,-16 24,6" fill="#FFD166" stroke="#D97706" stroke-width="2"/>
+          <circle cx="0" cy="-24" r="4" fill="#FF4D6D"/>
+        </g>
+    
+  </g>
+</svg>

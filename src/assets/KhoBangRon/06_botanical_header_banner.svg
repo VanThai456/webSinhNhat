@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 210" width="900" height="210">
+  <rect x="80" y="45" width="740" height="120" rx="24" fill="#f1f8f5" stroke="#2e7d32" stroke-width="2.5"/>
+  <rect x="92" y="57" width="716" height="96" rx="18" fill="none" stroke="#66bb6a" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <!-- Left leaves -->
+  <path d="M 80,105 C 40,70 25,95 60,115 C 25,120 40,150 80,105 Z" fill="#43a047"/>
+  <circle cx="80" cy="105" r="7" fill="#f4a261"/>
+  <!-- Right leaves -->
+  <path d="M 820,105 C 860,70 875,95 840,115 C 875,120 860,150 820,105 Z" fill="#43a047"/>
+  <circle cx="820" cy="105" r="7" fill="#f4a261"/>
+</svg>

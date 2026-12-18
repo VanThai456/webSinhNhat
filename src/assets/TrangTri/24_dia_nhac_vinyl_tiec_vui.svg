@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <defs>
+
+  </defs>
+
+  <!-- Vỏ bìa đĩa vuông -->
+  <rect x="35" y="55" width="210" height="210" rx="12" fill="#FF758F"/>
+  <circle cx="140" cy="160" r="55" fill="#FFD166"/>
+  <!-- Đĩa than Vinyl nhô ra bên phải -->
+  <circle cx="225" cy="160" r="98" fill="#2B2D42"/>
+  <circle cx="225" cy="160" r="78" fill="none" stroke="#495057" stroke-width="2"/>
+  <circle cx="225" cy="160" r="58" fill="none" stroke="#495057" stroke-width="2"/>
+  <circle cx="225" cy="160" r="34" fill="#4CC9F0"/>
+  <circle cx="225" cy="160" r="10" fill="#FFFFFF"/>
+  <!-- Nốt nhạc bay lên -->
+  <g fill="#9D4EDD">
+    <circle cx="285" cy="70" r="9"/>
+    <path d="M292,70 L292,35 L312,30 L312,62" stroke="#9D4EDD" stroke-width="4" fill="none"/>
+    <circle cx="305" cy="64" r="9"/>
+  </g>
+
+</svg>

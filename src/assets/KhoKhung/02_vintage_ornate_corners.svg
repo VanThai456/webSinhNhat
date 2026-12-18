@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <g id="corner-ornament">
+      <path d="M 20,100 L 20,20 L 100,20" fill="none" stroke="#b8860b" stroke-width="3"/>
+      <path d="M 32,85 L 32,32 L 85,32" fill="none" stroke="#b8860b" stroke-width="1.5"/>
+      <path d="M 20,60 C 45,60 60,45 60,20" fill="none" stroke="#b8860b" stroke-width="2"/>
+      <circle cx="32" cy="32" r="4" fill="#b8860b"/>
+      <path d="M 45,45 Q 65,45 65,65 Q 45,65 45,45 Z" fill="#b8860b"/>
+    </g>
+  </defs>
+  <rect x="20" y="20" width="760" height="560" fill="none" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <use href="#corner-ornament" x="0" y="0"/>
+  <use href="#corner-ornament" transform="translate(800,0) scale(-1,1)"/>
+  <use href="#corner-ornament" transform="translate(0,600) scale(1,-1)"/>
+  <use href="#corner-ornament" transform="translate(800,600) scale(-1,-1)"/>
+</svg>

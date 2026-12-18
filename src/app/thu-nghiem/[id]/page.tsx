@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { NangHongExperience } from "@/components/nang-hong-experience";
+import { InvitationPreview } from "@/components/invitations/invitation-preview";
 import { sampleInvitations } from "@/lib/invitation-catalog";
 import { createDemoConfigForSample } from "@/lib/sample-experience";
 
@@ -24,12 +24,12 @@ export async function generateMetadata({
 
   if (!sample) {
     return {
-      title: "Xem thử mẫu thiệp | Thiệp Mời",
+      title: "Xem thử mẫu thiệp | LiveBday",
     };
   }
 
   return {
-    title: `Xem thử ${sample.name} | Thiệp Mời`,
+    title: `Xem thử ${sample.name} | LiveBday`,
     description: `Bản trải nghiệm mẫu thiệp ${sample.name} — ${sample.ageLine}.`,
   };
 }
@@ -64,18 +64,22 @@ async function SampleExperienceLoader({
     : resolvedSearch.autoplay;
 
   return (
-    <NangHongExperience
-      autoPlayMusic={autoplayParam !== "0"}
-      config={createDemoConfigForSample(sample)}
-      isDemo
-      recipient={recipient}
-    />
+    <main className="min-h-screen bg-[#faf8f4] px-3 py-5 sm:py-8">
+      <InvitationPreview
+        autoPlayMusic={autoplayParam !== "0"}
+        cardTitle={sample.name}
+        config={createDemoConfigForSample(sample)}
+        enableMusic
+        interactiveRsvp
+        recipient={recipient}
+      />
+    </main>
   );
 }
 
 function DemoLoading() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#fbf7f1] text-sm text-rose-900">
+    <main className="flex min-h-screen items-center justify-center bg-[#faf8f4] text-sm text-sage-900">
       Đang mở thiệp mẫu...
     </main>
   );

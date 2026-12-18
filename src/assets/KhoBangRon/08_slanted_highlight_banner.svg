@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200" width="900" height="200">
+  <!-- Shadow offset -->
+  <polygon points="88,52 848,42 822,162 62,172" fill="#f39c12" opacity="0.45"/>
+  <!-- Main slanted box -->
+  <polygon points="75,40 835,30 809,150 49,160" fill="#1e272e" stroke="#f39c12" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="90,52 818,43 796,138 66,147" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+</svg>

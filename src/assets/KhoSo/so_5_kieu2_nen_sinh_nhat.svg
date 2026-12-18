@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <linearGradient id="c2_5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF8FA3"/>
+      <stop offset="100%" stop-color="#E63946"/>
+    </linearGradient>
+    <radialGradient id="fl2_5" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#FF9E00" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FF9E00" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="pat2_5" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="12" height="24" fill="#FFFFFF" opacity="0.22"/>
+    </pattern>
+  </defs>
+  <!-- Que cắm bánh -->
+  <rect x="143" y="275" width="14" height="52" rx="6" fill="#E9ECEF" stroke="#CED4DA" stroke-width="2"/>
+  <!-- Bấc nến -->
+  <line x1="150" y1="45" x2="150" y2="68" stroke="#3D2616" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Ngọn lửa & hào quang -->
+  <circle cx="150" cy="30" r="28" fill="url(#fl2_5)"/>
+  <path d="M150,6 C138,24 141,46 150,46 C159,46 162,24 150,6 Z" fill="#FF8500"/>
+  <path d="M150,17 C144,27 146,43 150,43 C154,43 156,27 150,17 Z" fill="#FFF3B0"/>
+  <!-- Thân nến sáp -->
+  <g transform="translate(0, 10) scale(0.92) translate(13, 12)">
+    <path d="M92,68 L216,68 L216,108 L132,108 L127,145 C137,139 149,136 163,136 C201,136 226,162 226,208 C226,255 196,285 150,285 C108,285 80,262 78,224 L124,224 C126,239 136,247 151,247 C169,247 180,234 180,210 C180,186 168,173 149,173 C136,173 127,178 122,186 L82,180 Z" fill-rule="evenodd" fill="url(#c2_5)" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M92,68 L216,68 L216,108 L132,108 L127,145 C137,139 149,136 163,136 C201,136 226,162 226,208 C226,255 196,285 150,285 C108,285 80,262 78,224 L124,224 C126,239 136,247 151,247 C169,247 180,234 180,210 C180,186 168,173 149,173 C136,173 127,178 122,186 L82,180 Z" fill-rule="evenodd" fill="url(#pat2_5)"/>
+    <path d="M92,68 L216,68 L216,108 L132,108 L127,145 C137,139 149,136 163,136 C201,136 226,162 226,208 C226,255 196,285 150,285 C108,285 80,262 78,224 L124,224 C126,239 136,247 151,247 C169,247 180,234 180,210 C180,186 168,173 149,173 C136,173 127,178 122,186 L82,180 Z" fill-rule="evenodd" fill="none" stroke="#C9184A" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M112,84 L198,84" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  </g>
+</svg>

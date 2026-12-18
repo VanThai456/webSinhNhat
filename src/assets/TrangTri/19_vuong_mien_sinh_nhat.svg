@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" width="360" height="260">
+  <defs>
+
+    <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF3B0"/>
+      <stop offset="50%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#F77F00"/>
+    </linearGradient>
+
+  </defs>
+
+  <!-- Thân vương miện -->
+  <polygon points="55,195 40,85 115,135 180,55 245,135 320,85 305,195" fill="url(#crownGold)" stroke="#D97706" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Đai chân vương miện -->
+  <rect x="52" y="185" width="256" height="26" rx="8" fill="#F4A261" stroke="#D97706" stroke-width="2.5"/>
+  <!-- Hạt ngọc tròn trên đỉnh -->
+  <circle cx="40" cy="78" r="10" fill="#FFD166" stroke="#D97706" stroke-width="2"/>
+  <circle cx="180" cy="48" r="13" fill="#FF4D6D" stroke="#D97706" stroke-width="2"/>
+  <circle cx="320" cy="78" r="10" fill="#FFD166" stroke="#D97706" stroke-width="2"/>
+  <!-- Đá quý trên thân -->
+  <polygon points="180,115 194,135 180,155 166,135" fill="#FF4D6D"/>
+  <circle cx="115" cy="160" r="8" fill="#4CC9F0"/>
+  <circle cx="245" cy="160" r="8" fill="#4CC9F0"/>
+  <circle cx="180" cy="198" r="7" fill="#06D6A0"/>
+
+</svg>

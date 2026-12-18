@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 450" width="400" height="450">
+  <defs>
+    <g id="tulip-red">
+      <path d="M0,0 L0,90" stroke="#386641" stroke-width="5" stroke-linecap="round" />
+      <path d="M-18,-25 C-22,5 -10,18 0,18 C10,18 22,5 18,-25 C12,-15 8,-12 0,-28 C-8,-12 -12,-15 -18,-25 Z" fill="#E63946" />
+      <path d="M-8,-20 C-10,2 -4,15 0,18 C4,15 10,2 8,-20 C4,-12 0,-28 0,-28 Z" fill="#FF4D6D" />
+    </g>
+    <g id="tulip-pink">
+      <path d="M0,0 L0,90" stroke="#386641" stroke-width="5" stroke-linecap="round" />
+      <path d="M-18,-25 C-22,5 -10,18 0,18 C10,18 22,5 18,-25 C12,-15 8,-12 0,-28 C-8,-12 -12,-15 -18,-25 Z" fill="#FF758F" />
+      <path d="M-8,-20 C-10,2 -4,15 0,18 C4,15 10,2 8,-20 C4,-12 0,-28 0,-28 Z" fill="#FFB3C1" />
+    </g>
+  </defs>
+  <!-- Lá tulip dài -->
+  <path d="M180,290 C120,230 95,150 115,110 C135,150 155,220 190,285 Z" fill="#6A994E" />
+  <path d="M220,290 C280,230 305,150 285,110 C265,150 245,220 210,285 Z" fill="#6A994E" />
+  <path d="M195,280 C165,200 160,120 180,85 C195,125 200,200 205,280 Z" fill="#386641" />
+  <!-- Các bông Tulip -->
+  <use href="#tulip-pink" transform="translate(140, 155) rotate(-18)" />
+  <use href="#tulip-pink" transform="translate(260, 155) rotate(18)" />
+  <use href="#tulip-red" transform="translate(172, 130) rotate(-8)" />
+  <use href="#tulip-red" transform="translate(228, 130) rotate(8)" />
+  <use href="#tulip-red" transform="translate(200, 115)" />
+  <use href="#tulip-pink" transform="translate(200, 165) scale(0.95)" />
+  <!-- Thân bó tụ lại & dải ruy-băng buộc ngang -->
+  <path d="M188,240 L185,375 M196,240 L195,380 M204,240 L205,380 M212,240 L215,375" stroke="#386641" stroke-width="6" stroke-linecap="round" />
+  <rect x="180" y="280" width="40" height="18" rx="4" fill="#F4A261" />
+  <path d="M200,289 C170,270 160,305 196,292 Z" fill="#E76F51" />
+  <path d="M200,289 C230,270 240,305 204,292 Z" fill="#E76F51" />
+  <path d="M196,292 L175,345 L188,340 Z" fill="#E76F51" />
+  <path d="M204,292 L225,345 L212,340 Z" fill="#E76F51" />
+</svg>

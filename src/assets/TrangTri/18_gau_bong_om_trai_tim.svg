@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 380" width="340" height="380">
+  <defs>
+
+  </defs>
+
+  <!-- Tai gấu -->
+  <circle cx="110" cy="85" r="28" fill="#B07D62"/>
+  <circle cx="110" cy="85" r="15" fill="#E6CCB2"/>
+  <circle cx="230" cy="85" r="28" fill="#B07D62"/>
+  <circle cx="230" cy="85" r="15" fill="#E6CCB2"/>
+  <!-- Chân gấu -->
+  <ellipse cx="120" cy="325" rx="32" ry="24" fill="#9C6644"/>
+  <ellipse cx="120" cy="325" rx="18" ry="13" fill="#E6CCB2"/>
+  <ellipse cx="220" cy="325" rx="32" ry="24" fill="#9C6644"/>
+  <ellipse cx="220" cy="325" rx="18" ry="13" fill="#E6CCB2"/>
+  <!-- Thân gấu -->
+  <ellipse cx="170" cy="255" rx="75" ry="82" fill="#B07D62"/>
+  <!-- Đầu gấu -->
+  <ellipse cx="170" cy="135" rx="68" ry="58" fill="#B07D62"/>
+  <!-- Mõm gấu -->
+  <ellipse cx="170" cy="152" rx="28" ry="20" fill="#EDE0D4"/>
+  <ellipse cx="170" cy="144" rx="10" ry="7" fill="#4A2511"/>
+  <path d="M160,156 Q170,165 180,156" stroke="#4A2511" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- Mắt & má hồng -->
+  <circle cx="142" cy="128" r="6" fill="#2B1306"/>
+  <circle cx="140" cy="126" r="2" fill="#FFFFFF"/>
+  <circle cx="198" cy="128" r="6" fill="#2B1306"/>
+  <circle cx="196" cy="126" r="2" fill="#FFFFFF"/>
+  <ellipse cx="126" cy="145" rx="10" ry="6" fill="#FF8FA3" opacity="0.6"/>
+  <ellipse cx="214" cy="145" rx="10" ry="6" fill="#FF8FA3" opacity="0.6"/>
+  <!-- Trái tim đỏ ôm trước ngực -->
+  <path d="M170,295 C120,260 100,220 125,195 C142,178 170,195 170,215 C170,195 198,178 215,195 C240,220 220,260 170,295 Z" fill="#E63946"/>
+  <!-- Hai tay ôm tim -->
+  <ellipse cx="115" cy="235" rx="22" ry="16" transform="rotate(-25 115 235)" fill="#9C6644"/>
+  <ellipse cx="225" cy="235" rx="22" ry="16" transform="rotate(25 225 235)" fill="#9C6644"/>
+
+</svg>

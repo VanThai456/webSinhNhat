@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 380" width="280" height="380">
+  <defs>
+
+  </defs>
+
+  <!-- Que kẹo -->
+  <rect x="134" y="195" width="12" height="155" rx="6" fill="#E9ECEF"/>
+  <!-- Viên kẹo tròn xoắn ốc -->
+  <circle cx="140" cy="130" r="82" fill="#FF4D6D"/>
+  <circle cx="140" cy="130" r="64" fill="#FFD166"/>
+  <circle cx="140" cy="130" r="46" fill="#06D6A0"/>
+  <circle cx="140" cy="130" r="28" fill="#4CC9F0"/>
+  <circle cx="140" cy="130" r="12" fill="#9D4EDD"/>
+  <!-- Đường xoắn trắng -->
+  <path d="M140,130 C145,115 165,120 162,140 C158,165 120,168 112,140 C102,102 145,75 180,95 C215,115 212,175 170,198" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+  <!-- Nơ nhỏ ở cổ que -->
+  <path d="M140,218 C118,205 112,228 136,222 Z" fill="#FF758F"/>
+  <path d="M140,218 C162,205 168,228 144,222 Z" fill="#FF758F"/>
+
+</svg>

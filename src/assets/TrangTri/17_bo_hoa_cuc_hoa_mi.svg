@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 420" width="380" height="420">
+  <defs>
+
+    <g id="daisy17">
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(30)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(150)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(210)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(300)"/>
+      <ellipse cx="0" cy="-22" rx="6" ry="16" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1" transform="rotate(330)"/>
+      <circle cx="0" cy="0" r="11" fill="#FFB703"/>
+    </g>
+
+  </defs>
+
+  <path d="M135,165 L185,360 M245,165 L195,360 M190,115 L190,365 M160,210 L188,360 M220,210 L192,360" stroke="#40916C" stroke-width="5.5" stroke-linecap="round"/>
+  <ellipse cx="135" cy="230" rx="22" ry="9" transform="rotate(-30 135 230)" fill="#52B788"/>
+  <ellipse cx="245" cy="230" rx="22" ry="9" transform="rotate(30 245 230)" fill="#52B788"/>
+  <use href="#daisy17" transform="translate(135, 165) scale(0.9)"/>
+  <use href="#daisy17" transform="translate(245, 165) scale(0.9)"/>
+  <use href="#daisy17" transform="translate(190, 115) scale(1.05)"/>
+  <use href="#daisy17" transform="translate(160, 205) scale(0.85)"/>
+  <use href="#daisy17" transform="translate(220, 205) scale(0.85)"/>
+  <rect x="174" y="290" width="32" height="14" rx="4" fill="#BC8A5F"/>
+  <path d="M186,304 L170,340 M194,304 L210,340" stroke="#BC8A5F" stroke-width="4" stroke-linecap="round"/>
+
+</svg>

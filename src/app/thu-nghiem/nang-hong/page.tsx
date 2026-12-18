@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { NangHongExperience } from "@/components/nang-hong-experience";
+import { InvitationPreview } from "@/components/invitations/invitation-preview";
 import { sampleInvitations } from "@/lib/invitation-catalog";
 import { createDemoConfigForSample } from "@/lib/sample-experience";
 
 export const metadata: Metadata = {
-  title: "Xem thử Nắng hồng | Thiệp Mời",
+  title: "Xem thử Nắng hồng | LiveBday",
   description: "Bản trải nghiệm mẫu thiệp thôi nôi Nắng hồng.",
 };
 
@@ -28,24 +28,29 @@ async function NangHongDemoLoader({
 }: {
   searchParams: Promise<{ autoplay?: string | string[]; to?: string | string[] }>;
 }) {
-  const params = await searchParams;
-  const recipient = Array.isArray(params.to) ? params.to[0] : params.to;
-  const autoplayParam = Array.isArray(params.autoplay)
-    ? params.autoplay[0]
-    : params.autoplay;
+  const resolved = await searchParams;
+  const recipient = Array.isArray(resolved.to) ? resolved.to[0] : resolved.to;
+  const autoplayParam = Array.isArray(resolved.autoplay)
+    ? resolved.autoplay[0]
+    : resolved.autoplay;
+
   return (
-    <NangHongExperience
-      autoPlayMusic={autoplayParam !== "0"}
-      config={createDemoConfigForSample(nangHongSample)}
-      isDemo
-      recipient={recipient}
-    />
+    <main className="min-h-screen bg-[#faf8f4] px-3 py-5 sm:py-8">
+      <InvitationPreview
+        autoPlayMusic={autoplayParam !== "0"}
+        cardTitle={nangHongSample.name}
+        config={createDemoConfigForSample(nangHongSample)}
+        enableMusic
+        interactiveRsvp
+        recipient={recipient}
+      />
+    </main>
   );
 }
 
 function DemoLoading() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#fbf7f1] text-sm text-rose-900">
+    <main className="flex min-h-screen items-center justify-center bg-[#faf8f4] text-sm text-sage-900">
       Đang mở thiệp mẫu...
     </main>
   );

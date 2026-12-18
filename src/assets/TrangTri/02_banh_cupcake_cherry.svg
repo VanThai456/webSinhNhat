@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+
+    <linearGradient id="cupGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#48CAE4"/>
+      <stop offset="50%" stop-color="#90E0EF"/>
+      <stop offset="100%" stop-color="#00B4D8"/>
+    </linearGradient>
+
+  </defs>
+
+  <!-- Đế giấy cupcake -->
+  <polygon points="85,195 215,195 195,295 105,295" fill="url(#cupGrad)"/>
+  <line x1="112" y1="195" x2="122" y2="295" stroke="#0096C7" stroke-width="2.5"/>
+  <line x1="138" y1="195" x2="142" y2="295" stroke="#0096C7" stroke-width="2.5"/>
+  <line x1="162" y1="195" x2="158" y2="295" stroke="#0096C7" stroke-width="2.5"/>
+  <line x1="188" y1="195" x2="178" y2="295" stroke="#0096C7" stroke-width="2.5"/>
+  <!-- Viền giấy lượn sóng -->
+  <path d="M85,195 Q95,185 105,195 Q115,185 125,195 Q135,185 145,195 Q155,185 165,195 Q175,185 185,195 Q195,185 205,195 Q210,190 215,195" fill="none" stroke="#0077B6" stroke-width="3"/>
+
+  <!-- Lớp kem xoáy 3 tầng -->
+  <rect x="75" y="160" width="150" height="36" rx="18" fill="#FFB3C6"/>
+  <rect x="92" y="130" width="116" height="34" rx="17" fill="#FFCCD5"/>
+  <path d="M110,132 C110,105 190,105 190,132 C190,142 110,142 110,132 Z" fill="#FFF0F3"/>
+  <path d="M135,112 C142,95 162,95 165,112" fill="#FFF0F3"/>
+
+  <!-- Hạt cốm & socola chip -->
+  <circle cx="105" cy="176" r="3.5" fill="#FFD166"/>
+  <circle cx="145" cy="178" r="3.5" fill="#06D6A0"/>
+  <circle cx="185" cy="174" r="3.5" fill="#F72585"/>
+  <circle cx="125" cy="146" r="3.5" fill="#4CC9F0"/>
+  <circle cx="172" cy="148" r="3.5" fill="#FFD166"/>
+
+  <!-- Quả Cherry đỏ mọng trên đỉnh -->
+  <path d="M150,86 Q165,55 185,48" stroke="#588157" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <circle cx="150" cy="94" r="14" fill="#D90429"/>
+  <ellipse cx="145" cy="89" rx="4" ry="2.5" transform="rotate(-30 145 89)" fill="#FF8FA3"/>
+
+</svg>

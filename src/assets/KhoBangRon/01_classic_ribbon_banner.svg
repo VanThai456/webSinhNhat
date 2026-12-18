@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220">
+  <!-- Side tail folds -->
+  <polygon points="40,75 130,75 130,165 40,165 75,120" fill="#a93226" stroke="#641e16" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="860,75 770,75 770,165 860,165 825,120" fill="#a93226" stroke="#641e16" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Fold shadow connectors -->
+  <polygon points="130,150 165,165 130,165" fill="#641e16"/>
+  <polygon points="770,150 735,165 770,165" fill="#641e16"/>
+  <!-- Main center ribbon -->
+  <rect x="130" y="50" width="640" height="115" rx="6" fill="#c0392b" stroke="#641e16" stroke-width="2.5"/>
+  <!-- Inner dashed trim -->
+  <rect x="142" y="60" width="616" height="95" rx="3" fill="none" stroke="#f9e79f" stroke-width="1.5" stroke-dasharray="8,5"/>
+</svg>

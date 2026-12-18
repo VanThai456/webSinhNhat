@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 420" width="250" height="420">
+  <!-- Thân & gai -->
+  <path d="M125,135 Q132,265 122,395" stroke="#386641" stroke-width="7" stroke-linecap="round" fill="none" />
+  <polygon points="127,210 138,204 128,218" fill="#386641" />
+  <polygon points="126,315 115,309 125,323" fill="#386641" />
+  <!-- Lá hoa hồng -->
+  <path d="M126,245 C80,225 65,250 92,272 C110,285 122,265 126,252 Z" fill="#6A994E" />
+  <path d="M126,280 C172,260 187,285 160,307 C142,320 130,300 126,287 Z" fill="#386641" />
+  <!-- Đài hoa -->
+  <path d="M110,165 L125,180 L140,165 L125,172 Z" fill="#386641" />
+  <!-- Bông hồng -->
+  <g transform="translate(125, 125)">
+    <circle cx="0" cy="0" r="46" fill="#E63946" />
+    <path d="M-32,-16 C-40,-40 8,-48 28,-24 C44,-4 24,35 -8,35 C-35,35 -40,4 -19,-13 C-4,-24 19,-13 16,6 C13,19 -8,19 -10,5" fill="none" stroke="#9B0022" stroke-width="5" stroke-linecap="round" />
+    <circle cx="0" cy="0" r="10" fill="#FF758F" />
+  </g>
+</svg>

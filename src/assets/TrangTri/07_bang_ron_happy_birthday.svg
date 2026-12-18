@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240">
+  <defs>
+
+    <linearGradient id="ribbonBanner" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF758F"/>
+      <stop offset="50%" stop-color="#FF4D6D"/>
+      <stop offset="100%" stop-color="#FF758F"/>
+    </linearGradient>
+
+  </defs>
+
+  <!-- Đuôi ruy-băng 2 bên -->
+  <polygon points="35,95 95,85 95,145 35,155 58,125" fill="#C9184A"/>
+  <polygon points="605,95 545,85 545,145 605,155 582,125" fill="#C9184A"/>
+  <!-- Dải băng rôn chính -->
+  <path d="M80,68 Q320,30 560,68 L560,148 Q320,110 80,148 Z" fill="url(#ribbonBanner)"/>
+  <!-- Đường chỉ khâu viền -->
+  <path d="M90,76 Q320,40 550,76" stroke="#FFF0F3" stroke-width="2" stroke-dasharray="6,5" fill="none"/>
+  <path d="M90,140 Q320,104 550,140" stroke="#FFF0F3" stroke-width="2" stroke-dasharray="6,5" fill="none"/>
+  <!-- Chữ Happy Birthday -->
+  <text x="320" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="34" letter-spacing="3" fill="#FFFFFF">HAPPY BIRTHDAY</text>
+  <!-- Ngôi sao nhỏ trang trí -->
+  <circle cx="115" cy="98" r="4" fill="#FFD166"/>
+  <circle cx="525" cy="98" r="4" fill="#FFD166"/>
+
+</svg>

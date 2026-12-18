@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect x="25" y="25" width="750" height="550" fill="none" stroke="#2c3e50" stroke-width="2.5"/>
+  <rect x="40" y="40" width="720" height="520" fill="none" stroke="#2c3e50" stroke-width="1.5"/>
+  <!-- Corner steps -->
+  <path d="M 25,70 L 70,70 L 70,25 M 730,25 L 730,70 L 775,70 M 25,530 L 70,530 L 70,575 M 730,575 L 730,530 L 775,530" fill="none" stroke="#2c3e50" stroke-width="2"/>
+  <path d="M 40,55 L 55,55 L 55,40 M 745,40 L 745,55 L 760,55 M 40,545 L 55,545 L 55,560 M 745,560 L 745,545 L 760,545" fill="none" stroke="#d4af37" stroke-width="2"/>
+  <!-- Top & Bottom Center Accents -->
+  <polygon points="400,15 415,25 400,35 385,25" fill="#d4af37" stroke="#2c3e50" stroke-width="1.5"/>
+  <polygon points="400,565 415,575 400,585 385,575" fill="#d4af37" stroke="#2c3e50" stroke-width="1.5"/>
+</svg>

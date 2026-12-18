@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380">
+  <defs>
+    <radialGradient id="bgGlow_5" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE5EC" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFE5EC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Bóng đổ mặt đất -->
+  <ellipse cx="160" cy="336" rx="68" ry="12" fill="#DEE2E6"/>
+  <circle cx="160" cy="190" r="135" fill="url(#bgGlow_5)"/>
+
+  <g transform="translate(0, 0) rotate(0 160 200)">
+    <circle cx="160" cy="65" r="20" fill="#4A2511"/>
+    <!-- Chân & Giày -->
+    <path d="M145,245 L142,320 L126,320" stroke="#2B2D42" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M175,245 L178,320 L194,320" stroke="#2B2D42" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <!-- Tay -->
+    <path d="M130,175 Q108,210 118,235" stroke="#F1C27D" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M190,175 Q228,150 232,115" stroke="#F1C27D" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <!-- Trang phục thân -->
+    
+      <path d="M132,165 L188,165 L194,248 L126,248 Z" fill="#9D4EDD"/>
+      <path d="M148,165 L160,178 L172,165" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    
+    <!-- Cổ & Đầu -->
+    <rect x="151" y="148" width="18" height="20" rx="6" fill="#F1C27D"/>
+    <circle cx="160" cy="115" r="44" fill="#F1C27D"/>
+    <!-- Tai -->
+    <circle cx="115" cy="118" r="8" fill="#F1C27D"/>
+    <circle cx="205" cy="118" r="8" fill="#F1C27D"/>
+    <!-- Má hồng -->
+    <ellipse cx="134" cy="128" rx="8" ry="4.5" fill="#FF8FA3" opacity="0.65"/>
+    <ellipse cx="186" cy="128" rx="8" ry="4.5" fill="#FF8FA3" opacity="0.65"/>
+    
+      <circle cx="144" cy="118" r="4.5" fill="#2B2D42"/>
+      <circle cx="142.5" cy="116.5" r="1.5" fill="#FFFFFF"/>
+      <circle cx="176" cy="118" r="4.5" fill="#2B2D42"/>
+      <circle cx="174.5" cy="116.5" r="1.5" fill="#FFFFFF"/>
+    
+    <path d="M150,132 Q160,142 170,132" stroke="#C9184A" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M114,108 C114,72 206,72 206,108 C195,94 175,92 160,98 C145,92 125,94 114,108 Z" fill="#4A2511"/>
+    
+        <g transform="translate(160, 76)">
+          <path d="M-32,8 Q0,-12 32,8" stroke="#FF758F" stroke-width="5" fill="none"/>
+          <circle cx="-18" cy="-8" r="7" fill="#4CC9F0"/>
+          <circle cx="18" cy="-8" r="7" fill="#FFD166"/>
+        </g>
+    
+        <g transform="translate(232, 95)">
+          <path d="M0,45 Q-10,85 0,125" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+          <ellipse cx="0" cy="0" rx="28" ry="35" fill="#FF4D6D"/>
+          <polygon points="-4,35 4,35 0,41" fill="#C9184A"/>
+          <ellipse cx="-9" cy="-12" rx="5" ry="10" transform="rotate(-20 -9 -12)" fill="#FFFFFF" opacity="0.55"/>
+        </g>
+  </g>
+</svg>

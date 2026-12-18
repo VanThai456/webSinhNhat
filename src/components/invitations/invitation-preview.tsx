@@ -1,15 +1,30 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import {
-  getSafeHttpUrl,
-  resolveFontFamily,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import {
+  IFRAME_AUDIO_ALLOW_MESSAGE,
+  IFRAME_AUDIO_STATE_MESSAGE,
+  IFRAME_AUDIO_STOP_MESSAGE,
+  IFRAME_AUDIO_SYNC_MESSAGE,
+  IFRAME_AUDIO_TOGGLE_MESSAGE,
+} from "@/lib/iframe-audio";
+import {
+  AUTO_SCROLL_SPEED_OPTIONS,
+  ensureLayeredInvitation,
   resolveThemeColors,
   type EffectId,
-  type FrameId,
   type InvitationConfig,
 } from "@/lib/invitation-config";
 import { submitPublicRsvp } from "@/lib/invitations-repo";
+import { resolveInvitationMusicSrc } from "@/lib/studio-assets";
+import { InvitationCornerControls } from "./invitation-corner-controls";
+import { LayeredInvitationPreview } from "./layered-invitation-preview";
 
 const CONFETTI_PIECES = [
   { delay: "0s", duration: "5.4s", left: "10%", size: 7 },
@@ -36,286 +51,437 @@ const BUBBLE_POSITIONS = [
 ];
 
 export function InvitationPreview({
+  autoPlayMusic = false,
   cardTitle,
   config,
+  enableMusic = false,
   interactiveRsvp = false,
   invitationId,
+  recipient,
+  showBranding = true,
 }: {
+  autoPlayMusic?: boolean;
   cardTitle?: string;
   config: InvitationConfig;
+  enableMusic?: boolean;
   interactiveRsvp?: boolean;
   invitationId?: string;
+  recipient?: string;
+  showBranding?: boolean;
 }) {
   const colors = resolveThemeColors(config.theme);
-  const fontFamily = resolveFontFamily(config.theme.fontId);
-  const { content, sections, theme } = config;
   const isGuestView = Boolean(invitationId);
+  const layered = ensureLayeredInvitation(config);
+  const musicSrc = resolveInvitationMusicSrc(config.theme) ?? "";
+  const hasMusic = enableMusic && Boolean(musicSrc);
+  const showAutoScroll = config.theme.showAutoScroll !== false;
+  const showMusicButton = hasMusic && config.theme.showMusicButton !== false;
+  const autoScrollPxPerSec =
+    AUTO_SCROLL_SPEED_OPTIONS.find(
+      (opt) => opt.id === (config.theme.autoScrollSpeed ?? "normal"),
+    )?.pxPerSec ?? 88;
+  const effectiveAutoPlay =
+    autoPlayMusic && config.theme.musicAutoPlay !== false;
 
-  const displayName = content.name.trim() || "Tên nhân vật chính";
-  const displayHeadline = content.headline.trim() || "Mừng sinh nhật!";
-  const displayAge = content.age.trim() || "Tuổi mới thật rực rỡ";
-  const displayDate = content.date ? formatDate(content.date) : "Ngày tổ chức";
-  const displayVenue = content.venue.trim() || "Địa điểm tổ chức";
-  const displayMessage =
-    content.message.trim() || "Thân mời bạn đến chung vui cùng gia đình.";
-  const safeMapUrl = getSafeHttpUrl(content.mapUrl);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [audioAllowed, setAudioAllowed] = useState(() => {
+    if (!effectiveAutoPlay) return false;
+    if (
+      typeof window !== "undefined" &&
+      window.self !== window.top &&
+      (window.frameElement as HTMLElement | null)?.dataset.previewActive === "false"
+    ) {
+      return false;
+    }
+    return true;
+  });
+  const stoppedByParentRef = useRef(false);
+  const [autoScrolling, setAutoScrolling] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const userPausedRef = useRef(false);
+  const scrollFrameRef = useRef<number | null>(null);
+  const cleanupScrollListenersRef = useRef<(() => void) | null>(null);
 
-  const isEditorial = theme.layoutId === "editorial-split";
-  const isPhotoHero = theme.layoutId === "photo-hero";
-  const isMinimal = theme.layoutId === "minimal-card";
+  const stopAutoScroll = useCallback((updateState = true) => {
+    if (scrollFrameRef.current !== null) {
+      window.cancelAnimationFrame(scrollFrameRef.current);
+      scrollFrameRef.current = null;
+    }
+    if (cleanupScrollListenersRef.current) {
+      cleanupScrollListenersRef.current();
+      cleanupScrollListenersRef.current = null;
+    }
+    if (updateState) {
+      setAutoScrolling(false);
+    }
+  }, []);
 
-  const shouldShowImageBlock =
-    sections.showImage && (!isGuestView || Boolean(content.imageDataUrl));
-  const shouldShowMapBlock =
-    sections.showVenueMap && (!isGuestView || Boolean(safeMapUrl));
+  useEffect(() => {
+    return () => {
+      if (scrollFrameRef.current !== null) {
+        window.cancelAnimationFrame(scrollFrameRef.current);
+        scrollFrameRef.current = null;
+      }
+      if (cleanupScrollListenersRef.current) {
+        cleanupScrollListenersRef.current();
+        cleanupScrollListenersRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasMusic) return;
+
+    const stopAudioNow = () => {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.muted = true;
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      setMusicPlaying(false);
+    };
+
+    const getBridgeInfo = () => {
+      if (window.self === window.top) {
+        return { bridged: false, sessionId: "" };
+      }
+      const frameEl = window.frameElement as HTMLElement | null;
+      return {
+        bridged: frameEl?.dataset.audioBridge === "parent",
+        sessionId: frameEl?.dataset.audioSession ?? "",
+      };
+    };
+
+    function handleMessage(event: MessageEvent) {
+      if (event.origin !== window.location.origin) return;
+      const payload = event.data as {
+        playing?: boolean;
+        sessionId?: string;
+        type?: string;
+      } | null;
+      const type = payload?.type;
+      if (type === IFRAME_AUDIO_STOP_MESSAGE) {
+        stoppedByParentRef.current = true;
+        userPausedRef.current = true;
+        setAudioAllowed(false);
+        stopAudioNow();
+      } else if (type === IFRAME_AUDIO_ALLOW_MESSAGE) {
+        if (!effectiveAutoPlay) return;
+        stoppedByParentRef.current = false;
+        userPausedRef.current = false;
+        setAudioAllowed(true);
+      } else if (type === IFRAME_AUDIO_STATE_MESSAGE) {
+        const bridge = getBridgeInfo();
+        if (
+          bridge.bridged &&
+          (!bridge.sessionId || payload?.sessionId === bridge.sessionId)
+        ) {
+          setMusicPlaying(Boolean(payload?.playing));
+        }
+      }
+    }
+
+    const handlePageExit = () => {
+      stoppedByParentRef.current = true;
+      setAudioAllowed(false);
+      stopAudioNow();
+    };
+
+    window.addEventListener("message", handleMessage);
+    window.addEventListener("pagehide", handlePageExit);
+    window.addEventListener("beforeunload", handlePageExit);
+
+    const bridge = getBridgeInfo();
+    if (bridge.bridged) {
+      try {
+        window.parent.postMessage(
+          { sessionId: bridge.sessionId, type: IFRAME_AUDIO_SYNC_MESSAGE },
+          window.location.origin,
+        );
+      } catch {
+        // Ignore cross-origin errors
+      }
+    }
+
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      window.removeEventListener("pagehide", handlePageExit);
+      window.removeEventListener("beforeunload", handlePageExit);
+      stopAudioNow();
+    };
+  }, [effectiveAutoPlay, hasMusic]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    const isParentStopped = () => {
+      if (stoppedByParentRef.current) return true;
+      if (window.self !== window.top) {
+        const frameEl = window.frameElement as HTMLElement | null;
+        if (
+          !frameEl ||
+          !frameEl.isConnected ||
+          frameEl.dataset.audioBridge === "parent" ||
+          frameEl.dataset.previewActive === "false" ||
+          frameEl.getAttribute("src") === "about:blank"
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (!hasMusic || isParentStopped()) {
+      if (audio && !audio.paused) {
+        audio.muted = true;
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      return;
+    }
+    if (!audioAllowed || !effectiveAutoPlay) {
+      return;
+    }
+    if (!audio) return;
+
+    let cancelled = false;
+
+    const tryPlay = () => {
+      if (cancelled || userPausedRef.current || isParentStopped()) return;
+      audio.muted = false;
+      audio
+        .play()
+        .then(() => {
+          if (cancelled || isParentStopped()) {
+            audio.muted = true;
+            audio.pause();
+            audio.currentTime = 0;
+            setMusicPlaying(false);
+            return;
+          }
+          setMusicPlaying(true);
+        })
+        .catch(() => {
+          if (!cancelled) setMusicPlaying(false);
+        });
+    };
+
+    tryPlay();
+
+    const unlockOnGesture = () => {
+      if (!cancelled && !userPausedRef.current && !isParentStopped() && audio.paused) {
+        tryPlay();
+      }
+    };
+
+    window.addEventListener("pointerdown", unlockOnGesture, { once: true });
+    window.addEventListener("touchstart", unlockOnGesture, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("touchstart", unlockOnGesture);
+      audio.muted = true;
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [audioAllowed, effectiveAutoPlay, hasMusic, musicSrc]);
+
+  function toggleMusic() {
+    if (typeof window !== "undefined" && window.self !== window.top) {
+      const frameEl = window.frameElement as HTMLElement | null;
+      if (frameEl?.dataset.audioBridge === "parent") {
+        try {
+          window.parent.postMessage(
+            {
+              musicSrc,
+              sessionId: frameEl.dataset.audioSession ?? "",
+              type: IFRAME_AUDIO_TOGGLE_MESSAGE,
+            },
+            window.location.origin,
+          );
+        } catch {
+          // Ignore cross-origin errors
+        }
+        return;
+      }
+    }
+
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (musicPlaying) {
+      userPausedRef.current = true;
+      audio.pause();
+      setMusicPlaying(false);
+    } else {
+      userPausedRef.current = false;
+      audio.muted = false;
+      audio
+        .play()
+        .then(() => setMusicPlaying(true))
+        .catch(() => setMusicPlaying(false));
+    }
+  }
+
+  function findScrollContainer(el: HTMLElement | null): HTMLElement | null {
+    let cur = el?.parentElement ?? null;
+    while (cur) {
+      if (cur === document.body || cur === document.documentElement) {
+        break;
+      }
+      const style = window.getComputedStyle(cur);
+      if (
+        (style.overflowY === "auto" ||
+          style.overflowY === "scroll" ||
+          style.overflowY === "overlay") &&
+        cur.scrollHeight > cur.clientHeight + 16
+      ) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function toggleAutoScroll() {
+    if (autoScrolling) {
+      stopAutoScroll();
+      return;
+    }
+
+    stopAutoScroll(false);
+    const container = findScrollContainer(rootRef.current);
+    const scrollingEl =
+      document.scrollingElement || document.documentElement;
+    const getScrollTop = () =>
+      container
+        ? container.scrollTop
+        : window.scrollY || scrollingEl.scrollTop || 0;
+    const setScrollTop = (nextY: number) => {
+      if (container) {
+        container.scrollTop = nextY;
+      } else {
+        window.scrollTo({
+          behavior: "instant" as ScrollBehavior,
+          top: nextY,
+        });
+      }
+    };
+    const getMaxScroll = () =>
+      container
+        ? Math.max(0, container.scrollHeight - container.clientHeight)
+        : Math.max(0, scrollingEl.scrollHeight - window.innerHeight);
+
+    const maxScroll = getMaxScroll();
+    if (maxScroll <= 8) return;
+
+    const startScroll = getScrollTop();
+    const distance = Math.max(0, maxScroll - startScroll);
+    if (distance <= 4) return;
+
+    const handleUserInterrupt = (event: Event) => {
+      const target = event.target as Element | null;
+      if (
+        (event.type === "pointerdown" || event.type === "touchstart") &&
+        target?.closest("[data-preview-control]")
+      ) {
+        return;
+      }
+      stopAutoScroll();
+    };
+
+    window.addEventListener("wheel", handleUserInterrupt, { passive: true });
+    window.addEventListener("touchstart", handleUserInterrupt, {
+      passive: true,
+    });
+    window.addEventListener("pointerdown", handleUserInterrupt, {
+      passive: true,
+    });
+    window.addEventListener("keydown", handleUserInterrupt);
+
+    cleanupScrollListenersRef.current = () => {
+      window.removeEventListener("wheel", handleUserInterrupt);
+      window.removeEventListener("touchstart", handleUserInterrupt);
+      window.removeEventListener("pointerdown", handleUserInterrupt);
+      window.removeEventListener("keydown", handleUserInterrupt);
+    };
+
+    setAutoScrolling(true);
+    const prevScrollBehavior = container ? container.style.scrollBehavior : "";
+    if (container) {
+      container.style.scrollBehavior = "auto";
+    }
+    const pixelsPerSecond = autoScrollPxPerSec;
+    const durationMs = Math.max(350, (distance / pixelsPerSecond) * 1000);
+    let startTime: number | null = null;
+
+    const step = (time: number) => {
+      startTime ??= time;
+      const elapsed = time - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      setScrollTop(startScroll + distance * progress);
+
+      if (progress < 1) {
+        scrollFrameRef.current = window.requestAnimationFrame(step);
+      } else {
+        if (container) {
+          container.style.scrollBehavior = prevScrollBehavior;
+        }
+        stopAutoScroll();
+      }
+    };
+
+    scrollFrameRef.current = window.requestAnimationFrame(step);
+  }
 
   return (
-    <article
-      aria-label={`Bản xem trước thiệp ${cardTitle ?? displayName}`}
-      className="relative mx-auto w-full max-w-md overflow-hidden rounded-[2rem] border border-white/80 shadow-[0_20px_60px_rgba(80,35,60,0.12)]"
-      style={{
-        backgroundColor: colors.background,
-        color: colors.text,
-        fontFamily,
-      }}
+    <div
+      aria-label={`Thiệp ${cardTitle ?? (config.content.name || "sinh nhật")}`}
+      className="relative mx-auto w-full max-w-md"
+      ref={rootRef}
     >
-      <EffectLayer accent={colors.accent} effectId={theme.effectId} />
-      <FrameLayer accent={colors.accent} frameId={theme.frameId} />
+      {recipient ? (
+        <div className="mb-3 rounded-2xl border border-sage-200 bg-white/90 px-4 py-2 text-center text-xs font-medium text-sage-900 shadow-xs">
+          Thân gửi: <span className="font-bold">{recipient}</span>
+        </div>
+      ) : null}
 
-      <div
-        className={`relative z-10 flex min-h-[30rem] flex-col ${
-          isPhotoHero ? "px-6 pb-8 pt-6 sm:px-7" : "px-7 py-10 sm:px-8"
-        } ${isEditorial ? "text-left" : "items-center text-center"}`}
-      >
-        {isPhotoHero && shouldShowImageBlock ? (
-          <div className="mb-6 w-full">
-            <PhotoBlock
-              accent={colors.accent}
-              imageDataUrl={content.imageDataUrl}
-              tall
-            />
-          </div>
-        ) : null}
+      {hasMusic ? (
+        <audio loop preload="auto" ref={audioRef} src={musicSrc} />
+      ) : null}
 
-        <p
-          className="text-[0.68rem] font-semibold uppercase tracking-[0.24em]"
-          style={{ color: colors.accent }}
-        >
-          Thiệp mời sinh nhật
-        </p>
+      <InvitationCornerControls
+        autoScrollBg={config.theme.autoScrollBtnColor || "#ffffff"}
+        autoScrolling={autoScrolling}
+        musicBg={config.theme.musicBtnColor || "#2f5543"}
+        musicPlaying={musicPlaying}
+        onToggleAutoScroll={toggleAutoScroll}
+        onToggleMusic={toggleMusic}
+        showAutoScroll={showAutoScroll}
+        showMusic={showMusicButton}
+      />
 
-        {isMinimal ? (
-          <h2
-            className="mt-6 text-4xl font-semibold leading-tight tracking-tight"
-            style={{ color: colors.accent }}
-          >
-            {displayName}
-          </h2>
-        ) : (
-          <h2
-            className="mt-5 text-3xl font-semibold leading-tight"
-            style={{ color: colors.accent }}
-          >
-            {displayName}
-          </h2>
-        )}
-
-        {sections.showAge ? (
-          <p className="mt-2 text-sm opacity-80">{displayAge}</p>
-        ) : null}
-
-        {isEditorial ? (
-          <div
-            className="my-5 h-0.5 w-14 rounded-full opacity-40"
-            style={{ backgroundColor: colors.accent }}
-          />
-        ) : (
-          <div
-            className="my-5 h-px w-16 opacity-30"
-            style={{ backgroundColor: colors.accent }}
-          />
-        )}
-
-        <p
-          className="text-2xl font-semibold leading-snug"
-          style={{ color: colors.accent }}
-        >
-          {displayHeadline}
-        </p>
-
-        {!isPhotoHero && shouldShowImageBlock ? (
-          <div className="mt-5 w-full">
-            <PhotoBlock
-              accent={colors.accent}
-              imageDataUrl={content.imageDataUrl}
-            />
-          </div>
-        ) : null}
-
-        {isEditorial ? (
-          <div className="mt-6 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-            <div
-              className="rounded-2xl border p-3.5"
-              style={{
-                backgroundColor: colors.surface,
-                borderColor: `${colors.accent}25`,
-              }}
-            >
-              <p
-                className="text-[0.65rem] font-semibold uppercase tracking-[0.16em]"
-                style={{ color: colors.accent }}
-              >
-                Thời gian
-              </p>
-              <p className="mt-1 text-sm font-medium">
-                {displayDate}
-                {content.time ? ` · ${content.time}` : ""}
-              </p>
-            </div>
-            <div
-              className="rounded-2xl border p-3.5"
-              style={{
-                backgroundColor: colors.surface,
-                borderColor: `${colors.accent}25`,
-              }}
-            >
-              <p
-                className="text-[0.65rem] font-semibold uppercase tracking-[0.16em]"
-                style={{ color: colors.accent }}
-              >
-                Địa điểm
-              </p>
-              <p className="mt-1 text-sm font-medium">{displayVenue}</p>
-            </div>
-          </div>
-        ) : isMinimal ? (
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs font-medium">
-            <span
-              className="rounded-full border px-3.5 py-1.5"
-              style={{
-                backgroundColor: colors.surface,
-                borderColor: `${colors.accent}30`,
-                color: colors.accent,
-              }}
-            >
-              {displayDate}
-              {content.time ? ` · ${content.time}` : ""}
-            </span>
-            <span
-              className="rounded-full border px-3.5 py-1.5"
-              style={{
-                backgroundColor: colors.surface,
-                borderColor: `${colors.accent}30`,
-                color: colors.accent,
-              }}
-            >
-              {displayVenue}
-            </span>
-          </div>
-        ) : (
-          <div className="mt-5 space-y-1 text-sm">
-            <p className="font-medium">
-              {displayDate}
-              {content.time ? ` · ${content.time}` : ""}
-            </p>
-            <p className="opacity-85">{displayVenue}</p>
-          </div>
-        )}
-
-        {shouldShowMapBlock ? (
-          <div className={`mt-3 ${isEditorial ? "" : "flex justify-center"}`}>
-            {safeMapUrl ? (
-              <a
-                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-80"
-                href={safeMapUrl}
-                rel="noopener noreferrer"
-                style={{
-                  backgroundColor: colors.surface,
-                  borderColor: `${colors.accent}40`,
-                  color: colors.accent,
-                }}
-                target="_blank"
-              >
-                <span>Mở bản đồ chỉ đường</span>
-                <span aria-hidden="true">&nearr;</span>
-              </a>
-            ) : (
-              <span
-                className="inline-flex items-center rounded-full border border-dashed px-3.5 py-1 text-[0.7rem] opacity-65"
-                style={{ borderColor: `${colors.accent}45` }}
-              >
-                Nút chỉ đường Google Maps (hiển thị khi dán link)
-              </span>
-            )}
-          </div>
-        ) : null}
-
-        {sections.showMessage ? (
-          <p
-            className={`mt-6 whitespace-pre-wrap text-sm leading-6 opacity-90 ${
-              isEditorial ? "max-w-none" : "max-w-xs"
-            }`}
-          >
-            {displayMessage}
-          </p>
-        ) : null}
-
-        {sections.showRsvp ? (
+      <LayeredInvitationPreview
+        config={config}
+        effects={<EffectLayer accent={colors.accent} effectId={config.theme.effectId} />}
+        layout={layered}
+        onToggleMusic={hasMusic ? toggleMusic : undefined}
+        rsvp={
           <InvitationRsvp
             accent={colors.accent}
             interactive={interactiveRsvp || isGuestView}
             invitationId={invitationId}
             surface={colors.surface}
           />
-        ) : null}
-      </div>
-    </article>
-  );
-}
-
-function PhotoBlock({
-  accent,
-  imageDataUrl,
-  tall = false,
-}: {
-  accent: string;
-  imageDataUrl: string;
-  tall?: boolean;
-}) {
-  if (imageDataUrl) {
-    return (
-      <div
-        className={`overflow-hidden rounded-2xl border ${
-          tall ? "h-52" : "mx-auto h-44 max-w-xs"
-        }`}
-        style={{ borderColor: `${accent}28` }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          alt="Ảnh thiệp mời sinh nhật"
-          className="size-full object-cover"
-          src={imageDataUrl}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={`flex flex-col items-center justify-center rounded-2xl border border-dashed px-4 text-center text-xs opacity-70 ${
-        tall ? "h-44" : "mx-auto h-32 max-w-xs"
-      }`}
-      style={{ borderColor: `${accent}45` }}
-    >
-      <span className="font-semibold">Khung hình ảnh kỷ niệm</span>
-      <span className="mt-1 text-[0.7rem]">
-        Tải ảnh từ máy để xem trực tiếp tại đây
-      </span>
+        }
+        showBranding={showBranding}
+      />
     </div>
   );
 }
 
-export function InvitationRsvp({
+function InvitationRsvp({
   accent,
   interactive,
   invitationId,
@@ -331,114 +497,89 @@ export function InvitationRsvp({
   const [attending, setAttending] = useState<"yes" | "no">("yes");
   const [companions, setCompanions] = useState("0");
   const [note, setNote] = useState("");
+  const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!interactive) {
+    if (!interactive || !guestName.trim() || submitting) {
       return;
     }
 
     setSubmitError("");
-
-    if (!invitationId) {
-      setSubmitted(true);
+    if (isLive && invitationId) {
+      setSubmitting(true);
+      try {
+        await submitPublicRsvp({
+          attending: attending === "yes",
+          companions: attending === "yes" ? Number(companions) : 0,
+          guestName: guestName.trim(),
+          invitationId,
+          note: note.trim() || undefined,
+        });
+        setSubmitted(true);
+      } catch (error) {
+        setSubmitError(
+          error instanceof Error
+            ? error.message
+            : "Không thể gửi xác nhận lúc này.",
+        );
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
 
-    setSubmitting(true);
-    try {
-      await submitPublicRsvp({
-        attending: attending === "yes",
-        companions: Number(companions) || 0,
-        guestName,
-        invitationId,
-        note,
-      });
-      setSubmitted(true);
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "Không thể gửi xác nhận lúc này.",
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  function handleReset() {
-    setSubmitted(false);
-    setSubmitError("");
-    if (isLive) {
-      setGuestName("");
-      setNote("");
-      setCompanions("0");
-      setAttending("yes");
-    }
+    setSubmitted(true);
   }
 
   return (
     <div
-      className="mt-7 w-full rounded-2xl border p-4 text-left"
+      className="w-full rounded-2xl border p-4 text-left shadow-xs"
       style={{
         backgroundColor: surface,
-        borderColor: `${accent}26`,
+        borderColor: `${accent}30`,
       }}
     >
-      <div className="flex items-center justify-between gap-2">
-        <p
-          className="text-xs font-semibold uppercase tracking-[0.16em]"
-          style={{ color: accent }}
-        >
-          Xác nhận tham dự (RSVP)
-        </p>
-        {!isLive ? (
-          <span
-            className="rounded-full px-2 py-0.5 text-[0.65rem] font-medium"
-            style={{
-              backgroundColor: `${accent}14`,
-              color: accent,
-            }}
-          >
-            Khung khách xem
-          </span>
-        ) : null}
-      </div>
+      <p
+        className="text-xs font-semibold uppercase tracking-[0.16em]"
+        style={{ color: accent }}
+      >
+        Xác nhận tham dự
+      </p>
 
       {submitted ? (
-        <div className="mt-3 space-y-2 text-xs leading-5">
-          <p className="font-semibold" style={{ color: accent }}>
+        <div className="mt-2 space-y-2 text-xs">
+          <p className="font-medium">
             {isLive
-              ? attending === "yes"
-                ? `Cảm ơn ${guestName}! Đã ghi nhận bạn sẽ tham dự (${1 + (Number(companions) || 0)} người).`
-                : `Cảm ơn ${guestName}! Đã gửi phản hồi tới chủ nhân buổi tiệc.`
-              : attending === "yes"
-                ? `Đã ghi nhận thử: ${guestName || "Khách mời"} sẽ tham dự (đi cùng ${companions} người).`
-                : `Đã ghi nhận thử: ${guestName || "Khách mời"} rất tiếc không tham dự được.`}
+              ? `Cảm ơn ${guestName}! Phản hồi tham dự của bạn đã được gửi tới chủ tiệc.`
+              : `Cảm ơn ${guestName}! Phản hồi mẫu đã được ghi nhận (${
+                  attending === "yes"
+                    ? `tham dự${companions !== "0" ? ` + ${companions} người` : ""}`
+                    : "không tham dự"
+                }).`}
           </p>
           {!isLive ? (
-            <p className="opacity-70">
-              Đây là bản xem trước. Khi khách mở link công khai, phản hồi thật
-              sẽ được gửi về danh sách riêng của bạn.
-            </p>
+            <button
+              className="font-semibold underline"
+              onClick={() => {
+                setSubmitted(false);
+                setGuestName("");
+                setNote("");
+              }}
+              style={{ color: accent }}
+              type="button"
+            >
+              Thử lại
+            </button>
           ) : null}
-          <button
-            className="rounded-full border px-3 py-1 text-[0.7rem] font-semibold"
-            onClick={handleReset}
-            style={{ borderColor: `${accent}40`, color: accent }}
-            type="button"
-          >
-            {isLive ? "Gửi thêm phản hồi khác" : "Thử lại RSVP"}
-          </button>
         </div>
       ) : (
-        <form className="mt-3 space-y-2.5" onSubmit={handleSubmit}>
+        <form className="mt-2.5 space-y-2" onSubmit={handleSubmit}>
           <input
             aria-label="Tên khách mời"
-            className="w-full rounded-xl border bg-white/90 px-3 py-2 text-xs outline-none"
+            className="w-full rounded-xl border bg-white/95 px-3 py-2 text-xs text-[#162620] placeholder:text-[#162620]/50 outline-none"
             disabled={!interactive || submitting}
             onChange={(event) => setGuestName(event.target.value)}
             placeholder="Tên của bạn"
@@ -448,9 +589,9 @@ export function InvitationRsvp({
             value={guestName}
           />
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-2 gap-2 text-[11px] sm:text-xs">
             <button
-              className="rounded-xl border px-2.5 py-2 font-medium transition"
+              className="whitespace-nowrap rounded-xl border px-2 py-2 font-medium transition"
               disabled={!interactive || submitting}
               onClick={() => setAttending("yes")}
               style={{
@@ -463,7 +604,7 @@ export function InvitationRsvp({
               Sẽ tham dự
             </button>
             <button
-              className="rounded-xl border px-2.5 py-2 font-medium transition"
+              className="whitespace-nowrap rounded-xl border px-2 py-2 font-medium transition"
               disabled={!interactive || submitting}
               onClick={() => setAttending("no")}
               style={{
@@ -479,9 +620,9 @@ export function InvitationRsvp({
 
           {attending === "yes" ? (
             <label className="flex items-center justify-between gap-2 text-xs">
-              <span className="opacity-80">Số người đi cùng thêm:</span>
+              <span className="shrink-0 opacity-85">Số người đi cùng:</span>
               <select
-                className="rounded-xl border bg-white/90 px-2.5 py-1.5 text-xs outline-none"
+                className="min-w-0 rounded-xl border bg-white/95 px-2.5 py-1.5 text-xs text-[#162620] outline-none"
                 disabled={!interactive || submitting}
                 onChange={(event) => setCompanions(event.target.value)}
                 style={{ borderColor: `${accent}30` }}
@@ -499,7 +640,7 @@ export function InvitationRsvp({
           {isLive ? (
             <input
               aria-label="Lời chúc hoặc ghi chú"
-              className="w-full rounded-xl border bg-white/90 px-3 py-2 text-xs outline-none"
+              className="w-full rounded-xl border bg-white/95 px-3 py-2 text-xs text-[#162620] placeholder:text-[#162620]/50 outline-none"
               disabled={submitting}
               maxLength={300}
               onChange={(event) => setNote(event.target.value)}
@@ -534,78 +675,6 @@ export function InvitationRsvp({
   );
 }
 
-function FrameLayer({
-  accent,
-  frameId,
-}: {
-  accent: string;
-  frameId: FrameId;
-}) {
-  if (frameId === "none") {
-    return null;
-  }
-
-  if (frameId === "double-line") {
-    return (
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-3 rounded-[1.5rem] border"
-        style={{ borderColor: `${accent}45` }}
-      >
-        <div
-          className="absolute inset-1.5 rounded-[1.2rem] border"
-          style={{ borderColor: `${accent}25` }}
-        />
-      </div>
-    );
-  }
-
-  if (frameId === "dashed-stamp") {
-    return (
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-3 rounded-[1.5rem] border-2 border-dashed"
-        style={{ borderColor: `${accent}45` }}
-      />
-    );
-  }
-
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <CornerFloral accent={accent} className="left-3 top-3" />
-      <CornerFloral accent={accent} className="right-3 top-3 rotate-90" />
-      <CornerFloral accent={accent} className="bottom-3 right-3 rotate-180" />
-      <CornerFloral accent={accent} className="bottom-3 left-3 -rotate-90" />
-    </div>
-  );
-}
-
-function CornerFloral({
-  accent,
-  className,
-}: {
-  accent: string;
-  className: string;
-}) {
-  return (
-    <svg
-      className={`absolute size-11 opacity-55 ${className}`}
-      fill="none"
-      viewBox="0 0 48 48"
-    >
-      <path
-        d="M8 32C8 18 18 8 32 8"
-        stroke={accent}
-        strokeLinecap="round"
-        strokeWidth="1.6"
-      />
-      <circle cx="14" cy="14" fill={accent} fillOpacity="0.35" r="3" />
-      <circle cx="24" cy="10" fill={accent} fillOpacity="0.25" r="2" />
-      <circle cx="10" cy="24" fill={accent} fillOpacity="0.25" r="2" />
-    </svg>
-  );
-}
-
 function EffectLayer({
   accent,
   effectId,
@@ -621,7 +690,7 @@ function EffectLayer({
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+        className="pointer-events-none absolute inset-0 z-20 overflow-hidden motion-reduce:hidden"
       >
         {CONFETTI_PIECES.map((piece, index) => (
           <span
@@ -645,7 +714,7 @@ function EffectLayer({
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+        className="pointer-events-none absolute inset-0 z-20 overflow-hidden motion-reduce:hidden"
       >
         {SPARKLE_POSITIONS.map((item, index) => (
           <svg
@@ -669,7 +738,7 @@ function EffectLayer({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden motion-reduce:hidden"
     >
       {BUBBLE_POSITIONS.map((bubble, index) => (
         <span
@@ -687,18 +756,4 @@ function EffectLayer({
       ))}
     </div>
   );
-}
-
-function formatDate(value: string) {
-  const [year, month, day] = value.split("-").map(Number);
-
-  if (!year || !month || !day) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat("vi-VN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(year, month - 1, day));
 }

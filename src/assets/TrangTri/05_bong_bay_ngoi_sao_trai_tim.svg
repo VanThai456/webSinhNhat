@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380" width="380" height="380">
+  <defs>
+
+    <linearGradient id="roseGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE5EC"/>
+      <stop offset="45%" stop-color="#FF8FA3"/>
+      <stop offset="100%" stop-color="#C9184A"/>
+    </linearGradient>
+    <linearGradient id="champagne" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF8E7"/>
+      <stop offset="50%" stop-color="#F3D5B5"/>
+      <stop offset="100%" stop-color="#BC8A5F"/>
+    </linearGradient>
+
+  </defs>
+
+  <!-- Dây buộc -->
+  <path d="M125,215 Q150,295 190,355" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+  <path d="M255,215 Q230,295 190,355" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+
+  <!-- Bóng ngôi sao Champagne -->
+  <g transform="translate(125, 135) rotate(-12)">
+    <polygon points="0,-78 22,-25 78,-20 35,18 48,74 0,44 -48,74 -35,18 -78,-20 -22,-25" fill="url(#champagne)" stroke="#BC8A5F" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-12,-48 L-4,-25" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- Bóng trái tim Rose Gold -->
+  <g transform="translate(250, 145) rotate(12)">
+    <path d="M0,68 C-55,30 -75,-15 -50,-45 C-30,-68 0,-48 0,-25 C0,-48 30,-68 50,-45 C75,-15 55,30 0,68 Z" fill="url(#roseGold)" stroke="#C9184A" stroke-width="2.5"/>
+    <path d="M-42,-32 C-35,-45 -20,-45 -12,-35" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.65"/>
+  </g>
+
+</svg>

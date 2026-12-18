@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 380" width="340" height="380">
+  <defs>
+
+  </defs>
+
+  <!-- Thân máy ảnh Polaroid -->
+  <rect x="55" y="45" width="230" height="190" rx="26" fill="#FFF0F3" stroke="#FFCCD5" stroke-width="4"/>
+  <!-- Dải cầu vồng đặc trưng -->
+  <rect x="152" y="45" width="12" height="190" fill="#FF4D6D"/>
+  <rect x="164" y="45" width="12" height="190" fill="#FFD166"/>
+  <rect x="176" y="45" width="12" height="190" fill="#06D6A0"/>
+  <!-- Ống kính -->
+  <circle cx="170" cy="135" r="52" fill="#2B2D42" stroke="#ADB5BD" stroke-width="6"/>
+  <circle cx="170" cy="135" r="34" fill="#1D3557"/>
+  <circle cx="158" cy="123" r="10" fill="#FFFFFF" opacity="0.45"/>
+  <!-- Đèn flash & nút bấm -->
+  <rect x="222" y="68" width="38" height="24" rx="6" fill="#495057"/>
+  <circle cx="92" cy="85" r="14" fill="#FF4D6D"/>
+  <!-- Khe ra ảnh & Tấm ảnh Polaroid đang chạy ra -->
+  <rect x="95" y="215" width="150" height="12" rx="4" fill="#2B2D42"/>
+  <rect x="105" y="222" width="130" height="135" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="2"/>
+  <rect x="115" y="232" width="110" height="92" fill="#BDE0FE"/>
+  <!-- Trái tim trong ảnh -->
+  <path d="M170,295 C150,280 142,262 153,252 C161,244 170,252 170,260 C170,252 179,244 187,252 C198,262 190,280 170,295 Z" fill="#FF4D6D"/>
+
+</svg>

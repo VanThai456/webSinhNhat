@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" width="600" height="200">
+  <defs>
+
+  </defs>
+
+  <!-- Dây treo cong mềm -->
+  <path d="M20,30 Q300,115 580,30" stroke="#6C757D" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <!-- 7 Lá cờ tam giác dọc theo đường cong -->
+  <polygon points="55,41 115,56 75,112" fill="#FF758F"/>
+  <polygon points="125,58 185,68 150,128" fill="#FFD166"/>
+  <polygon points="195,70 255,75 224,136" fill="#06D6A0"/>
+  <polygon points="270,76 330,76 300,138" fill="#4CC9F0"/>
+  <polygon points="345,75 405,70 376,136" fill="#9D4EDD"/>
+  <polygon points="415,68 475,58 450,128" fill="#FF9E00"/>
+  <polygon points="485,56 545,41 525,112" fill="#FF758F"/>
+  <!-- Chấm bi trang trí trên cờ -->
+  <circle cx="82" cy="72" r="5" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="153" cy="86" r="5" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="225" cy="94" r="5" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="300" cy="96" r="5" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="375" cy="94" r="5" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="447" cy="86" r="5" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="518" cy="72" r="5" fill="#FFFFFF" opacity="0.7"/>
+
+</svg>

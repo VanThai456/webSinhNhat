@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220">
+  <!-- Rolled side curls -->
+  <path d="M 110,55 C 60,55 55,110 85,125 C 105,135 120,115 105,100 C 95,90 80,100 88,110" fill="none" stroke="#9a7b2c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 790,55 C 840,55 845,110 815,125 C 795,135 780,115 795,100 C 805,90 820,100 812,110" fill="none" stroke="#9a7b2c" stroke-width="3" stroke-linecap="round"/>
+  <!-- Main banner body -->
+  <path d="M 110,55 Q 450,42 790,55 L 790,155 Q 450,168 110,155 Z" fill="#fef9e7" stroke="#b7950b" stroke-width="2.5"/>
+  <path d="M 124,67 Q 450,56 776,67 L 776,143 Q 450,154 124,143 Z" fill="none" stroke="#d4ac0d" stroke-width="1.2"/>
+</svg>

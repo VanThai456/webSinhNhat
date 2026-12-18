@@ -1,11 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { useCallback, useEffect, useRef, useState } from "react";
-import heroPlaceholderBg from "@/assets/image/nenhero.png";
+import heroScreenBg from "@/assets/image/anhNen.jpeg";
 
-// Thay file ảnh nền hero tại đây khi có ảnh mới
-const HERO_BACKGROUND_IMAGE = heroPlaceholderBg;
+gsap.registerPlugin(useGSAP);
+
+// Hình nền Hero trang chủ
+const HERO_BACKGROUND_IMAGE = heroScreenBg;
 
 type HighlightIcon = "templates" | "customize" | "share" | "guests";
 
@@ -39,8 +43,61 @@ const HERO_HIGHLIGHTS: {
 export function HomeHero() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
+  const bottomFlapRef = useRef<SVGSVGElement>(null);
+  const topFlapRef = useRef<SVGSVGElement>(null);
+  const highlightsRef = useRef<HTMLDivElement>(null);
+  const backToTopRef = useRef<HTMLButtonElement>(null);
   const scrollFrameRef = useRef<number | null>(null);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
+
+  useGSAP(
+    () => {
+      const container = highlightsRef.current;
+      if (
+        !container ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+
+      const items = container.querySelectorAll("[data-hero-highlight]");
+      if (items.length > 0) {
+        gsap.from(items, {
+          clearProps: "transform,opacity",
+          delay: 0.15,
+          duration: 0.55,
+          ease: "back.out(1.5)",
+          opacity: 0,
+          scale: 0.92,
+          stagger: 0.08,
+          y: 12,
+        });
+      }
+    },
+    { scope: highlightsRef },
+  );
+
+  useGSAP(
+    () => {
+      if (!showBackToTop || !backToTopRef.current) {
+        return;
+      }
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      gsap.from(backToTopRef.current, {
+        clearProps: "transform,opacity",
+        duration: 0.38,
+        ease: "back.out(2)",
+        opacity: 0,
+        scale: 0.6,
+        y: 14,
+      });
+    },
+    { dependencies: [showBackToTop] },
+  );
 
   const stopAutoScroll = useCallback(() => {
     if (scrollFrameRef.current !== null) {
@@ -63,13 +120,20 @@ export function HomeHero() {
 
     const updateEnvelope = () => {
       frame = null;
-      const scrollY = window.scrollY;
+      const scrollY =
+        window.scrollY || document.documentElement.scrollTop || 0;
       setShowBackToTop(scrollY > 200);
-      const progress = Math.min(
-        1,
-        Math.max(0, scrollY / (hero.offsetHeight * 0.4)),
-      );
-      hero.style.setProperty("--envelope-offset", `${(1 - progress) * 64}%`);
+      const heroHeight = Math.max(hero.offsetHeight, 1);
+      const progress = Math.min(1, Math.max(0, scrollY / (heroHeight * 0.4)));
+      const offsetPercent = (1 - progress) * 64;
+
+      // Set transform directly on SVG refs so iOS Safari / WebKit always repaints on scroll
+      if (bottomFlapRef.current) {
+        bottomFlapRef.current.style.transform = `translate3d(0, ${offsetPercent}%, 0)`;
+      }
+      if (topFlapRef.current) {
+        topFlapRef.current.style.transform = `translate3d(0, -${offsetPercent}%, 0)`;
+      }
     };
 
     const scheduleUpdate = () => {
@@ -81,10 +145,12 @@ export function HomeHero() {
     updateEnvelope();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("orientationchange", scheduleUpdate);
 
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("orientationchange", scheduleUpdate);
       if (frame !== null) window.cancelAnimationFrame(frame);
     };
   }, []);
@@ -116,7 +182,10 @@ export function HomeHero() {
 
     const handleUserInterrupt = (event: Event) => {
       const target = event.target as Element | null;
-      if (event.type === "pointerdown" && target?.closest("[data-hero-start]")) {
+      if (
+        (event.type === "pointerdown" || event.type === "touchstart") &&
+        target?.closest("[data-hero-start]")
+      ) {
         return;
       }
       stopAutoScroll();
@@ -176,7 +245,7 @@ export function HomeHero() {
     <div className="flex min-h-svh flex-col">
       <section
         aria-labelledby="hero-title"
-        className="relative flex min-h-[clamp(380px,62svh,480px)] flex-1 items-center justify-center overflow-hidden bg-[#2b1720] px-5 pb-24 pt-28 text-center sm:min-h-[clamp(420px,66svh,600px)] sm:px-8 sm:pb-28 sm:pt-32"
+        className="relative flex min-h-[clamp(300px,58svh,460px)] flex-1 items-center justify-center overflow-hidden bg-[#1b2b24] px-5 pb-20 pt-24 text-center sm:min-h-[clamp(420px,66svh,600px)] sm:px-8 sm:pb-28 sm:pt-32"
         ref={heroRef}
       >
         <Image
@@ -195,15 +264,16 @@ export function HomeHero() {
 
         <div className="relative z-10 mx-auto max-w-4xl">
           <h1
-            className="font-[family-name:var(--font-lora)] text-[clamp(2.75rem,8vw,7rem)] font-bold leading-[1.05] tracking-tight text-amber-100 drop-shadow-[0_3px_12px_rgba(43,23,32,0.75)]"
+            className="font-[family-name:var(--font-lora)] text-[clamp(2.75rem,8vw,7rem)] font-bold leading-[1.05] tracking-tight text-[#fdf9f3] drop-shadow-[0_3px_14px_rgba(22,38,32,0.75)]"
             id="hero-title"
           >
             Thiệp xinh,{" "}
-            <span className="block italic text-amber-300">tiệc vui!</span>
+            <span className="block italic text-[#f6ccb0]">tiệc vui!</span>
           </h1>
           <div className="mt-6 flex justify-center">
             <button
-              className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-rose-700 px-8 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(166,56,104,0.4)] transition hover:-translate-y-0.5 hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-sage-700 px-8 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(37,68,54,0.42)] transition-colors hover:bg-sage-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              data-gsap-btn="primary"
               data-hero-start="true"
               onClick={startAutoScroll}
               type="button"
@@ -217,57 +287,62 @@ export function HomeHero() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-20 h-full w-full motion-reduce:hidden"
           preserveAspectRatio="none"
-          style={{ transform: "translateY(var(--envelope-offset, 64%))" }}
+          ref={bottomFlapRef}
+          style={{ transform: "translate3d(0, 64%, 0)" }}
           viewBox="0 0 100 100"
         >
-          <polygon fill="#f3a6be" points="0,36 50,64 100,36 100,100 0,100" />
-          <polygon fill="#fffaf6" points="0,40 50,68 100,40 100,100 0,100" />
+          <polygon fill="#e8b298" points="0,36 50,64 100,36 100,100 0,100" />
+          <polygon fill="#faf8f4" points="0,40 50,68 100,40 100,100 0,100" />
         </svg>
 
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-20 h-full w-full motion-reduce:hidden"
           preserveAspectRatio="none"
-          style={{ transform: "translateY(calc(0% - var(--envelope-offset, 64%)))" }}
+          ref={topFlapRef}
+          style={{ transform: "translate3d(0, -64%, 0)" }}
           viewBox="0 0 100 100"
         >
-          <polygon fill="#f8cedb" points="0,0 100,0 100,36 50,64 0,36" />
+          <polygon fill="#f7dfd1" points="0,0 100,0 100,36 50,64 0,36" />
         </svg>
       </section>
 
       <section
         aria-label="Điểm nổi bật"
-        className="relative overflow-hidden bg-[#fffaf6] py-4 sm:py-5"
+        className="relative overflow-hidden bg-[#faf8f4] py-4 sm:py-5"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-4 left-0 hidden w-28 opacity-50 lg:block"
+          className="pointer-events-none absolute inset-y-4 left-0 hidden w-28 opacity-55 lg:block"
           style={{
             backgroundImage:
-              "radial-gradient(#f3c6d4 1.3px, transparent 1.3px)",
+              "radial-gradient(#c6dacd 1.3px, transparent 1.3px)",
             backgroundSize: "12px 12px",
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-4 right-0 hidden w-28 opacity-50 lg:block"
+          className="pointer-events-none absolute inset-y-4 right-0 hidden w-28 opacity-55 lg:block"
           style={{
             backgroundImage:
-              "radial-gradient(#f3c6d4 1.3px, transparent 1.3px)",
+              "radial-gradient(#c6dacd 1.3px, transparent 1.3px)",
             backgroundSize: "12px 12px",
           }}
         />
 
-        <div className="relative mx-auto grid max-w-6xl grid-cols-2 gap-x-3 gap-y-4 px-4 sm:gap-x-5 sm:px-8 lg:grid-cols-4">
+        <div
+          className="relative mx-auto grid max-w-6xl grid-cols-2 gap-x-3 gap-y-4 px-4 sm:gap-x-5 sm:px-8 lg:grid-cols-4"
+          ref={highlightsRef}
+        >
           {HERO_HIGHLIGHTS.map((item) => (
-            <div className="text-center" key={item.title}>
-              <span className="mx-auto flex size-9 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-600 shadow-xs">
+            <div className="text-center" data-hero-highlight="true" key={item.title}>
+              <span className="mx-auto flex size-9 items-center justify-center rounded-xl border border-sage-100 bg-sage-50 text-sage-700 shadow-xs">
                 <HighlightGlyph icon={item.icon} />
               </span>
-              <h2 className="mt-2 text-xs font-bold uppercase tracking-[0.1em] text-rose-950">
+              <h2 className="mt-2 text-xs font-bold uppercase tracking-[0.1em] text-sage-950">
                 {item.title}
               </h2>
-              <p className="mt-1 text-xs leading-4 text-rose-950/65">
+              <p className="mt-1 text-xs leading-4 text-sage-950/65">
                 {item.description}
               </p>
             </div>
@@ -278,8 +353,10 @@ export function HomeHero() {
       {showBackToTop && (
         <button
           aria-label="Về đầu trang"
-          className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 grid size-11 cursor-pointer place-items-center rounded-full bg-rose-700 text-white shadow-lg transition-colors hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 sm:right-6"
+          className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 grid size-11 cursor-pointer place-items-center rounded-full bg-sage-700 text-white shadow-lg transition-colors hover:bg-sage-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-700 sm:right-6"
+          data-gsap-btn="icon"
           onClick={scrollToTop}
+          ref={backToTopRef}
           type="button"
         >
           <svg

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" width="320" height="360">
+  <!-- Bóng đổ -->
+  <ellipse cx="160" cy="322" rx="68" ry="12" fill="#DEE2E6"/>
+  <g transform="translate(0, 0)">
+    
+        <circle cx="130" cy="88" r="20" fill="#40916C"/>
+        <circle cx="190" cy="88" r="20" fill="#40916C"/>
+    <!-- Chân -->
+    <ellipse cx="122" cy="304" rx="24" ry="18" fill="#40916C"/>
+    <ellipse cx="122" cy="304" rx="13" ry="10" fill="#95D5B2"/>
+    <ellipse cx="198" cy="304" rx="24" ry="18" fill="#40916C"/>
+    <ellipse cx="198" cy="304" rx="13" ry="10" fill="#95D5B2"/>
+    <!-- Thân tròn -->
+    <ellipse cx="160" cy="240" rx="62" ry="68" fill="#40916C"/>
+    <ellipse cx="160" cy="245" rx="40" ry="46" fill="#95D5B2" opacity="0.65"/>
+    <!-- Đầu -->
+    <ellipse cx="160" cy="134" rx="58" ry="50" fill="#40916C"/>
+    
+    <!-- Má hồng -->
+    <ellipse cx="120" cy="146" rx="9" ry="5" fill="#FF8FA3" opacity="0.7"/>
+    <ellipse cx="200" cy="146" rx="9" ry="5" fill="#FF8FA3" opacity="0.7"/>
+    
+      <circle cx="136" cy="88" r="6" fill="#2B2D42"/>
+      <circle cx="134" cy="86" r="2" fill="#FFFFFF"/>
+      <circle cx="184" cy="88" r="6" fill="#2B2D42"/>
+      <circle cx="182" cy="86" r="2" fill="#FFFFFF"/>
+    
+    <path d="M142,145 Q160,160 178,145" stroke="#1B4332" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    
+    <g transform="translate(160, 82) rotate(8)">
+      <polygon points="0,-42 -20,4 20,4" fill="#FF758F"/>
+      <circle cx="0" cy="-44" r="6" fill="#FFD166"/>
+    </g>
+    
+        <g transform="translate(160, 236)">
+          <polygon points="-22,2 22,2 16,28 -16,28" fill="#FFD166"/>
+          <ellipse cx="0" cy="-4" rx="24" ry="12" fill="#FF8FA3"/>
+          <ellipse cx="0" cy="-14" rx="16" ry="9" fill="#FFCCD5"/>
+          <circle cx="0" cy="-24" r="6" fill="#D90429"/>
+        </g>
+    <ellipse cx="102" cy="222" rx="18" ry="14" transform="rotate(-25 102 222)" fill="#40916C"/>
+    <ellipse cx="218" cy="222" rx="18" ry="14" transform="rotate(25 218 222)" fill="#40916C"/>
+  </g>
+</svg>

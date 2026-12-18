@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380" width="380" height="380">
+  <defs>
+
+  </defs>
+
+  <!-- Pháo hoa lớn giữa -->
+  <g transform="translate(190, 185)" stroke-linecap="round">
+    <line x1="0" y1="-35" x2="0" y2="-115" stroke="#FF4D6D" stroke-width="6"/>
+    <line x1="0" y1="35" x2="0" y2="115" stroke="#FF4D6D" stroke-width="6"/>
+    <line x1="-35" y1="0" x2="-115" y2="0" stroke="#FFD166" stroke-width="6"/>
+    <line x1="35" y1="0" x2="115" y2="0" stroke="#FFD166" stroke-width="6"/>
+    <line x1="-25" y1="-25" x2="-85" y2="-85" stroke="#4CC9F0" stroke-width="6"/>
+    <line x1="25" y1="25" x2="85" y2="85" stroke="#4CC9F0" stroke-width="6"/>
+    <line x1="25" y1="-25" x2="85" y2="-85" stroke="#06D6A0" stroke-width="6"/>
+    <line x1="-25" y1="25" x2="-85" y2="85" stroke="#06D6A0" stroke-width="6"/>
+    <!-- Tia ngắn xen kẽ -->
+    <line x1="-15" y1="-32" x2="-35" y2="-75" stroke="#9D4EDD" stroke-width="4"/>
+    <line x1="15" y1="-32" x2="35" y2="-75" stroke="#9D4EDD" stroke-width="4"/>
+    <line x1="-15" y1="32" x2="-35" y2="75" stroke="#9D4EDD" stroke-width="4"/>
+    <line x1="15" y1="32" x2="35" y2="75" stroke="#9D4EDD" stroke-width="4"/>
+  </g>
+  <!-- Ngôi sao 4 cánh lấp lánh xung quanh -->
+  <path d="M85,75 Q92,98 115,105 Q92,112 85,135 Q78,112 55,105 Q78,98 85,75 Z" fill="#FFD166"/>
+  <path d="M300,245 Q306,262 323,268 Q306,274 300,291 Q294,274 277,268 Q294,262 300,245 Z" fill="#FF758F"/>
+
+</svg>

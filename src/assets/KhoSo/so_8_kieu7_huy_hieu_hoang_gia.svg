@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <linearGradient id="roy7_8" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C9184A"/>
+      <stop offset="100%" stop-color="#590D22"/>
+    </linearGradient>
+    <linearGradient id="gld7_8" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF3B0"/>
+      <stop offset="50%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Vòng nguyệt quế vàng kim bao quanh -->
+  <circle cx="150" cy="182" r="126" fill="none" stroke="url(#gld7_8)" stroke-width="6" stroke-dasharray="14,6"/>
+  <circle cx="150" cy="182" r="116" fill="#FFF0F3" stroke="#FFCCD5" stroke-width="2"/>
+  <!-- Vương miện nhỏ đội trên đỉnh -->
+  <g transform="translate(150, 38)">
+    <polygon points="-32,22 -38,-4 -16,10 0,-12 16,10 38,-4 32,22" fill="url(#gld7_8)" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="0" cy="-15" r="4" fill="#E63946"/>
+  </g>
+  <!-- Con số Ruby viền vàng sang trọng -->
+  <g transform="translate(0, 12) scale(0.84) translate(28, 30)">
+    <path d="M150,65 C192,65 218,88 218,120 C218,142 205,158 188,167 C210,177 226,196 226,224 C226,262 196,285 150,285 C104,285 74,262 74,224 C74,196 90,177 112,167 C95,158 82,142 82,120 C82,88 108,65 150,65 Z M150,101 C134,101 124,110 124,124 C124,138 134,148 150,148 C166,148 176,138 176,124 C176,110 166,101 150,101 Z M150,185 C130,185 118,198 118,218 C118,238 130,249 150,249 C170,249 182,238 182,218 C182,198 170,185 150,185 Z" fill-rule="evenodd" fill="url(#roy7_8)" stroke="url(#gld7_8)" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M104,112 C108,92 124,82 146,80" fill="none" stroke="#FF8FA3" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+  </g>
+</svg>

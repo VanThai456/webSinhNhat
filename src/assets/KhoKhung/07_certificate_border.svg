@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect x="18" y="18" width="764" height="564" fill="none" stroke="#8b0000" stroke-width="6"/>
+  <rect x="28" y="28" width="744" height="544" fill="none" stroke="#daa520" stroke-width="2.5"/>
+  <rect x="36" y="36" width="728" height="528" fill="none" stroke="#8b0000" stroke-width="1" stroke-dasharray="10,5"/>
+  <!-- Corner Rosettes -->
+  <g stroke="#daa520" stroke-width="2" fill="#8b0000">
+    <circle cx="28" cy="28" r="14"/>
+    <circle cx="772" cy="28" r="14"/>
+    <circle cx="28" cy="572" r="14"/>
+    <circle cx="772" cy="572" r="14"/>
+  </g>
+</svg>

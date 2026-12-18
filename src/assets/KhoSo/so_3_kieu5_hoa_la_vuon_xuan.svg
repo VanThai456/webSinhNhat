@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <linearGradient id="bot5_3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#95D5B2"/>
+      <stop offset="100%" stop-color="#2D6A4F"/>
+    </linearGradient>
+  </defs>
+  <!-- Thân số xanh lá rừng -->
+  <path d="M84,116 C86,80 116,65 154,65 C195,65 220,88 220,120 C220,144 206,160 186,168 C210,176 226,195 226,222 C226,260 196,285 150,285 C110,285 80,265 78,228 L124,228 C125,241 135,248 150,248 C168,248 178,238 178,221 C178,203 166,192 142,192 L130,192 L130,155 L142,155 C163,155 174,145 174,127 C174,112 164,103 150,103 C136,103 128,110 127,122 L84,122 Z" fill-rule="evenodd" fill="url(#bot5_3)" stroke="#1B4332" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Dây leo mảnh bên trong -->
+  <path d="M110,95 C122,82 140,78 158,80" fill="none" stroke="#D8F3DC" stroke-width="3" stroke-dasharray="6,6" stroke-linecap="round"/>
+  <!-- Các cụm hoa nở quanh thân số -->
+
+  <g transform="translate(150, 78)">
+    <ellipse cx="-12" cy="6" rx="10" ry="5" transform="rotate(-30 -12 6)" fill="#52B788"/>
+    <ellipse cx="12" cy="6" rx="10" ry="5" transform="rotate(30 12 6)" fill="#40916C"/>
+    <circle cx="0" cy="-9" r="6.5" fill="#FF758F"/>
+    <circle cx="8.5" cy="-3" r="6.5" fill="#FF758F"/>
+    <circle cx="5.5" cy="7.5" r="6.5" fill="#FF758F"/>
+    <circle cx="-5.5" cy="7.5" r="6.5" fill="#FF758F"/>
+    <circle cx="-8.5" cy="-3" r="6.5" fill="#FF758F"/>
+    <circle cx="0" cy="0" r="5" fill="#FFD166"/>
+  </g>
+  <g transform="translate(96, 135)">
+    <ellipse cx="-12" cy="6" rx="10" ry="5" transform="rotate(-30 -12 6)" fill="#52B788"/>
+    <ellipse cx="12" cy="6" rx="10" ry="5" transform="rotate(30 12 6)" fill="#40916C"/>
+    <circle cx="0" cy="-9" r="6.5" fill="#FFB703"/>
+    <circle cx="8.5" cy="-3" r="6.5" fill="#FFB703"/>
+    <circle cx="5.5" cy="7.5" r="6.5" fill="#FFB703"/>
+    <circle cx="-5.5" cy="7.5" r="6.5" fill="#FFB703"/>
+    <circle cx="-8.5" cy="-3" r="6.5" fill="#FFB703"/>
+    <circle cx="0" cy="0" r="5" fill="#FB5607"/>
+  </g>
+  <g transform="translate(204, 135)">
+    <ellipse cx="-12" cy="6" rx="10" ry="5" transform="rotate(-30 -12 6)" fill="#52B788"/>
+    <ellipse cx="12" cy="6" rx="10" ry="5" transform="rotate(30 12 6)" fill="#40916C"/>
+    <circle cx="0" cy="-9" r="6.5" fill="#C77DFF"/>
+    <circle cx="8.5" cy="-3" r="6.5" fill="#C77DFF"/>
+    <circle cx="5.5" cy="7.5" r="6.5" fill="#C77DFF"/>
+    <circle cx="-5.5" cy="7.5" r="6.5" fill="#C77DFF"/>
+    <circle cx="-8.5" cy="-3" r="6.5" fill="#C77DFF"/>
+    <circle cx="0" cy="0" r="5" fill="#FFF3B0"/>
+  </g>
+  <g transform="translate(92, 225)">
+    <ellipse cx="-12" cy="6" rx="10" ry="5" transform="rotate(-30 -12 6)" fill="#52B788"/>
+    <ellipse cx="12" cy="6" rx="10" ry="5" transform="rotate(30 12 6)" fill="#40916C"/>
+    <circle cx="0" cy="-9" r="6.5" fill="#FF758F"/>
+    <circle cx="8.5" cy="-3" r="6.5" fill="#FF758F"/>
+    <circle cx="5.5" cy="7.5" r="6.5" fill="#FF758F"/>
+    <circle cx="-5.5" cy="7.5" r="6.5" fill="#FF758F"/>
+    <circle cx="-8.5" cy="-3" r="6.5" fill="#FF758F"/>
+    <circle cx="0" cy="0" r="5" fill="#FFD166"/>
+  </g>
+  <g transform="translate(208, 225)">
+    <ellipse cx="-12" cy="6" rx="10" ry="5" transform="rotate(-30 -12 6)" fill="#52B788"/>
+    <ellipse cx="12" cy="6" rx="10" ry="5" transform="rotate(30 12 6)" fill="#40916C"/>
+    <circle cx="0" cy="-9" r="6.5" fill="#FFB703"/>
+    <circle cx="8.5" cy="-3" r="6.5" fill="#FFB703"/>
+    <circle cx="5.5" cy="7.5" r="6.5" fill="#FFB703"/>
+    <circle cx="-5.5" cy="7.5" r="6.5" fill="#FFB703"/>
+    <circle cx="-8.5" cy="-3" r="6.5" fill="#FFB703"/>
+    <circle cx="0" cy="0" r="5" fill="#FB5607"/>
+  </g>
+  <g transform="translate(150, 272)">
+    <ellipse cx="-12" cy="6" rx="10" ry="5" transform="rotate(-30 -12 6)" fill="#52B788"/>
+    <ellipse cx="12" cy="6" rx="10" ry="5" transform="rotate(30 12 6)" fill="#40916C"/>
+    <circle cx="0" cy="-9" r="6.5" fill="#C77DFF"/>
+    <circle cx="8.5" cy="-3" r="6.5" fill="#C77DFF"/>
+    <circle cx="5.5" cy="7.5" r="6.5" fill="#C77DFF"/>
+    <circle cx="-5.5" cy="7.5" r="6.5" fill="#C77DFF"/>
+    <circle cx="-8.5" cy="-3" r="6.5" fill="#C77DFF"/>
+    <circle cx="0" cy="0" r="5" fill="#FFF3B0"/>
+  </g>
+</svg>

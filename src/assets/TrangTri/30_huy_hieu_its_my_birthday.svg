@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 380" width="360" height="380">
+  <defs>
+
+  </defs>
+
+  <!-- Hai dải ruy-băng dưới huy hiệu -->
+  <polygon points="130,245 100,345 135,325 160,348 175,250" fill="#C9184A"/>
+  <polygon points="230,245 260,345 225,325 200,348 185,250" fill="#FF4D6D"/>
+  <!-- Viền răng cưa huy hiệu -->
+  <circle cx="180" cy="165" r="108" fill="#FFD166" stroke="#F77F00" stroke-width="6" stroke-dasharray="14,6"/>
+  <circle cx="180" cy="165" r="90" fill="#FF758F"/>
+  <circle cx="180" cy="165" r="78" fill="#FFF0F3"/>
+  <!-- Chữ bên trong -->
+  <text x="180" y="145" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="20" fill="#C9184A">IT'S MY</text>
+  <text x="180" y="176" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#FF4D6D">BIRTHDAY!</text>
+  <!-- Vương miện nhỏ phía trên chữ -->
+  <polygon points="162,115 158,98 170,106 180,92 190,106 202,98 198,115" fill="#FFB703"/>
+
+</svg>

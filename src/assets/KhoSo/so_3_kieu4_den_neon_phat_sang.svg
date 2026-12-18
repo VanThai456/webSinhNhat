@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <filter id="neon_3" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur1"/>
+      <feGaussianBlur stdDeviation="16" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Khung nền tối bo góc giúp đèn Neon nổi bật tuyệt đối -->
+  <rect x="20" y="20" width="260" height="300" rx="32" fill="#120E24" stroke="#2D244C" stroke-width="3"/>
+  <!-- Viền ống đèn Neon -->
+  <g filter="url(#neon_3)">
+    <path d="M84,116 C86,80 116,65 154,65 C195,65 220,88 220,120 C220,144 206,160 186,168 C210,176 226,195 226,222 C226,260 196,285 150,285 C110,285 80,265 78,228 L124,228 C125,241 135,248 150,248 C168,248 178,238 178,221 C178,203 166,192 142,192 L130,192 L130,155 L142,155 C163,155 174,145 174,127 C174,112 164,103 150,103 C136,103 128,110 127,122 L84,122 Z" fill-rule="evenodd" fill="none" stroke="#FF2A85" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M84,116 C86,80 116,65 154,65 C195,65 220,88 220,120 C220,144 206,160 186,168 C210,176 226,195 226,222 C226,260 196,285 150,285 C110,285 80,265 78,228 L124,228 C125,241 135,248 150,248 C168,248 178,238 178,221 C178,203 166,192 142,192 L130,192 L130,155 L142,155 C163,155 174,145 174,127 C174,112 164,103 150,103 C136,103 128,110 127,122 L84,122 Z" fill-rule="evenodd" fill="none" stroke="#00F5D4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(3,3)"/>
+    <path d="M84,116 C86,80 116,65 154,65 C195,65 220,88 220,120 C220,144 206,160 186,168 C210,176 226,195 226,222 C226,260 196,285 150,285 C110,285 80,265 78,228 L124,228 C125,241 135,248 150,248 C168,248 178,238 178,221 C178,203 166,192 142,192 L130,192 L130,155 L142,155 C163,155 174,145 174,127 C174,112 164,103 150,103 C136,103 128,110 127,122 L84,122 Z" fill-rule="evenodd" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>

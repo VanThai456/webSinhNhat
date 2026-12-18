@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 420" width="280" height="420">
+  <path d="M140,145 Q132,265 145,395" stroke="#4A7C59" stroke-width="7" stroke-linecap="round" fill="none" />
+  <path d="M138,245 C80,220 60,255 95,280 C115,295 132,270 138,255 Z" fill="#68A357" />
+  <path d="M139,285 C195,260 215,295 180,320 C160,335 144,310 139,295 Z" fill="#4A7C59" />
+  <!-- Bông mẫu đơn nhiều lớp cánh bồng bềnh -->
+  <g transform="translate(140, 130)">
+    <circle cx="-25" cy="-15" r="28" fill="#FF8FA3" />
+    <circle cx="25" cy="-15" r="28" fill="#FF8FA3" />
+    <circle cx="-28" cy="18" r="28" fill="#FF758F" />
+    <circle cx="28" cy="18" r="28" fill="#FF758F" />
+    <circle cx="0" cy="-28" r="28" fill="#FFB3C1" />
+    <circle cx="0" cy="25" r="28" fill="#FF8FA3" />
+    <circle cx="-16" cy="-5" r="22" fill="#FFB3C1" />
+    <circle cx="16" cy="-5" r="22" fill="#FFB3C1" />
+    <circle cx="0" cy="8" r="22" fill="#FFCCD5" />
+    <circle cx="0" cy="0" r="14" fill="#FFF0F3" />
+    <circle cx="0" cy="0" r="7" fill="#FFD166" />
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <linearGradient id="g1_5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF8D6"/>
+      <stop offset="28%" stop-color="#FFD166"/>
+      <stop offset="68%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <filter id="sh1_5" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#92400E" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <!-- Nút thắt bóng bay bên dưới -->
+  <polygon points="142,282 158,282 150,298" fill="#B45309"/>
+  <path d="M150,296 Q142,315 152,330" stroke="#D97706" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Thân bóng số ánh kim -->
+  <g filter="url(#sh1_5)">
+    <path d="M92,68 L216,68 L216,108 L132,108 L127,145 C137,139 149,136 163,136 C201,136 226,162 226,208 C226,255 196,285 150,285 C108,285 80,262 78,224 L124,224 C126,239 136,247 151,247 C169,247 180,234 180,210 C180,186 168,173 149,173 C136,173 127,178 122,186 L82,180 Z" fill-rule="evenodd" fill="url(#g1_5)" stroke="#D97706" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <!-- Viền sáng phồng 3D bên trong -->
+  <path d="M112,84 L198,84" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
+  <circle cx="195" cy="95" r="4" fill="#FFFFFF" opacity="0.85"/>
+  <!-- Ngôi sao lấp lánh -->
+  <path d="M228,72 Q232,84 244,88 Q232,92 228,104 Q224,92 212,88 Q224,84 228,72 Z" fill="#FDE68A"/>
+</svg>

@@ -1,135 +1,105 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { advancedPlanOriginalPrice, advancedPlanPrice } from "@/lib/pricing";
+import { GsapStaggerGroup } from "@/components/gsap-stagger-group";
+import { InteriorHeading } from "@/components/interior-heading";
+import { PricingPlansSection } from "@/components/pricing-plans-section";
 
 export const metadata: Metadata = {
-  title: "Bảng giá | Thiệp Mời",
-  description: "Xem các gói tạo và chia sẻ thiệp mời sinh nhật.",
+  title: "Bảng giá | LiveBday",
+  description:
+    "Thông tin các gói Free, Basic và Pro cho dịch vụ tạo thiệp mời sinh nhật trực tuyến tại LiveBday.",
 };
 
-const pricingPlans = [
+const INCLUDED_FEATURES = [
+  "Hiển thị đẹp trên cả điện thoại lẫn máy tính",
+  "Nhúng bản đồ Google Maps & lưu lịch sự kiện",
+  "Lịch tháng mini làm nổi bật ngày tổ chức",
+  "Nhạc nền sinh nhật bật/tắt linh hoạt",
+];
+
+const PRICING_FAQS = [
   {
-    ctaHref: "/mau",
-    ctaLabel: "Dùng thử ngay",
-    description: "Phù hợp để trải nghiệm nhanh các mẫu thiệp minh họa và xem trước nội dung.",
-    features: [
-      "Xem toàn bộ danh mục theo độ tuổi",
-      "Chỉnh sửa thông tin và xem trước trực tiếp",
-      "Không giới hạn số lần thử mẫu",
-    ],
-    highlighted: false,
-    name: "Cơ bản",
-    price: "Miễn phí",
-    subtitle: "Trải nghiệm tạo thiệp",
+    answer:
+      "Gói Free cho phép bạn tạo 1 thiệp từ mẫu có sẵn (thời hạn 1 tuần), chỉnh ảnh/chữ và nhận tối đa 10 phản hồi thật từ khách mời trước khi quyết định nâng cấp.",
+    question: "Gói Free dùng được những gì và lưu giữ bao lâu?",
   },
   {
-    ctaHref: "/thanh-toan",
-    ctaLabel: "Chọn gói Nâng cao",
-    description: "Dành cho buổi tiệc cần link chia sẻ riêng, lưu trữ và theo dõi khách mời.",
-    features: [
-      "Bao gồm toàn bộ tính năng gói Cơ bản",
-      "Lưu thiệp và tạo liên kết chia sẻ riêng (dự kiến)",
-      "Thu thập xác nhận tham dự RSVP (dự kiến)",
-    ],
-    highlighted: true,
-    name: "Nâng cao",
-    price: advancedPlanPrice,
-    originalPrice: advancedPlanOriginalPrice,
-    subtitle: "Phổ biến cho tiệc gia đình",
+    answer:
+      "Sau khi chuyển khoản đúng chính xác số tiền của gói (49.000 ₫ cho Basic hoặc 99.000 ₫ cho Pro) và đúng mã đơn, hệ thống tự động nâng cấp tài khoản và gia hạn các thiệp đang có.",
+    question: "Thanh toán ngân hàng được kích hoạt như thế nào?",
   },
   {
-    ctaHref: "/lien-he",
-    ctaLabel: "Liên hệ tư vấn",
-    description: "Thiết kế giao diện, câu chữ và bố cục theo chủ đề riêng của sự kiện.",
-    features: [
-      "Thiết kế theo concept sinh nhật riêng",
-      "Hỗ trợ chỉnh sửa nội dung và bố cục",
-      "Tư vấn trực tiếp qua email hoặc Zalo",
-    ],
-    highlighted: false,
-    name: "Thiết kế riêng",
-    price: "Liên hệ",
-    subtitle: "Theo yêu cầu sự kiện",
+    answer:
+      "Sau khi hết hạn (1 tuần với Free, 2 tháng với Basic, 1 năm với Pro), thiệp và ảnh đính kèm sẽ tự động được xóa khỏi cơ sở dữ liệu để giải phóng dung lượng và lượt tạo thiệp mới.",
+    question: "Khi thiệp hết thời hạn lưu giữ sẽ ra sao?",
   },
 ];
 
 export default function PricingPage() {
   return (
     <main>
-      <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-rose-700">
-          Bảng giá
-        </p>
-        <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-rose-950 sm:text-5xl">
-          Lựa chọn gói phù hợp cho ngày vui của bạn
-        </h1>
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {pricingPlans.map((plan) => (
-            <article
-              className={`flex flex-col rounded-3xl border p-7 shadow-[0_8px_30px_rgba(115,45,67,0.05)] ${
-                plan.highlighted
-                  ? "border-rose-300 bg-rose-50/70"
-                  : "border-rose-100 bg-white"
-              }`}
-              key={plan.name}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rose-700">
-                  {plan.name}
-                </p>
-                {plan.highlighted ? (
-                  <span className="rounded-full bg-rose-700 px-3 py-1 text-xs font-semibold text-white">
-                    Đề xuất
-                  </span>
-                ) : null}
-              </div>
+      <InteriorHeading
+        action={
+          <Link
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+            data-gsap-btn="soft"
+            href="/mau"
+          >
+            <span>Xem mẫu thiệp</span>
+            <span aria-hidden="true" data-gsap-arrow="true">
+              &rarr;
+            </span>
+          </Link>
+        }
+        description="Lựa chọn linh hoạt giữa gói Free dùng thử, gói Basic cho tiệc gia đình và gói Pro đầy đủ quyền lợi."
+        title="Chi phí rõ ràng, dễ lựa chọn"
+      />
 
-              <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <p className="text-3xl font-semibold tracking-tight text-rose-950">
-                  {plan.originalPrice && <span className="sr-only">Giá ưu đãi </span>}
-                  {plan.price}
-                </p>
-                {plan.originalPrice && (
-                  <p className="text-sm font-medium text-rose-950/65">
-                    <span className="sr-only">Giá gốc </span>
-                    <del>{plan.originalPrice}</del>
-                  </p>
-                )}
-              </div>
-              <p className="mt-1 text-sm font-medium text-rose-950/60">
-                {plan.subtitle}
-              </p>
-              <p className="mt-4 text-sm leading-6 text-rose-950/70">
-                {plan.description}
-              </p>
+      <section className="mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-12">
+        <PricingPlansSection />
 
-              <ul className="mt-6 flex-1 space-y-3 border-t border-rose-100 pt-6 text-sm text-rose-950/80">
-                {plan.features.map((feature) => (
-                  <li className="flex items-start gap-2.5" key={feature}>
-                    <span
-                      aria-hidden="true"
-                      className="mt-1 size-2 shrink-0 rounded-full bg-rose-600"
-                    />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                className={`mt-8 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
-                  plan.highlighted
-                    ? "bg-rose-700 text-white hover:bg-rose-800"
-                    : "border border-rose-200 bg-white text-rose-900 hover:bg-rose-50"
-                }`}
-                href={plan.ctaHref}
+        <div className="mt-12 rounded-[2rem] border border-sage-100 bg-white p-6 shadow-[0_8px_30px_rgba(34,58,48,0.04)] sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage-700">
+            Tiêu chuẩn có sẵn
+          </p>
+          <h2 className="mt-2 font-[family-name:var(--font-lora)] text-2xl font-bold tracking-tight text-sage-950">
+            Đi kèm trên mỗi tấm thiệp
+          </h2>
+          <GsapStaggerGroup
+            className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            stagger={0.06}
+          >
+            {INCLUDED_FEATURES.map((item) => (
+              <div
+                className="flex items-center gap-2.5 rounded-2xl border border-sage-100 bg-[#faf8f4] px-4 py-3 text-sm font-medium text-sage-950"
+                data-gsap-item="true"
+                key={item}
               >
-                {plan.ctaLabel}
-              </Link>
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full bg-peach-500"
+                />
+                <span>{item}</span>
+              </div>
+            ))}
+          </GsapStaggerGroup>
+        </div>
+
+        <GsapStaggerGroup className="mt-10 grid gap-5 md:grid-cols-3" stagger={0.08}>
+          {PRICING_FAQS.map((faq) => (
+            <article
+              className="rounded-3xl border border-sage-100 bg-white p-6 shadow-[0_6px_24px_rgba(34,58,48,0.03)]"
+              data-gsap-item="true"
+              key={faq.question}
+            >
+              <h3 className="font-semibold text-sage-950">{faq.question}</h3>
+              <p className="mt-2 text-sm leading-6 text-sage-950/70">
+                {faq.answer}
+              </p>
             </article>
           ))}
-        </div>
+        </GsapStaggerGroup>
       </section>
     </main>
   );
 }
-

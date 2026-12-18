@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240" width="380" height="240">
+  <defs>
+
+  </defs>
+
+  <!-- Đầu ngậm kèn -->
+  <rect x="40" y="102" width="42" height="24" rx="8" fill="#4CC9F0"/>
+  <!-- Thân kèn loa -->
+  <polygon points="82,104 155,88 155,140 82,124" fill="#FFD166"/>
+  <!-- Dải giấy cuộn bung ra -->
+  <path d="M155,96 L285,96 C320,96 320,145 290,145 C270,145 270,122 288,122" fill="none" stroke="#FF4D6D" stroke-width="18" stroke-linecap="round"/>
+  <!-- Tua rua đầu kèn -->
+  <line x1="295" y1="115" x2="335" y2="95" stroke="#06D6A0" stroke-width="4" stroke-linecap="round"/>
+  <line x1="298" y1="122" x2="342" y2="122" stroke="#FFD166" stroke-width="4" stroke-linecap="round"/>
+  <line x1="295" y1="129" x2="335" y2="148" stroke="#9D4EDD" stroke-width="4" stroke-linecap="round"/>
+
+</svg>

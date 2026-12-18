@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 340" width="380" height="340">
+  <defs>
+
+  </defs>
+
+  <!-- Phong bì mở phía sau -->
+  <polygon points="50,145 190,45 330,145 330,305 50,305" fill="#F4B8CE"/>
+  <!-- Tấm thiệp trắng nhô lên -->
+  <rect x="75" y="75" width="230" height="190" rx="10" fill="#FFFFFF" stroke="#FAD2E1" stroke-width="3"/>
+  <!-- Trái tim trên thiệp -->
+  <path d="M190,175 C165,155 155,132 168,118 C178,108 190,118 190,128 C190,118 202,108 212,118 C225,132 215,155 190,175 Z" fill="#FF4D6D"/>
+  <!-- Dòng chữ giả lập -->
+  <line x1="125" y1="195" x2="255" y2="195" stroke="#ADB5BD" stroke-width="4" stroke-linecap="round"/>
+  <line x1="145" y1="212" x2="235" y2="212" stroke="#CED4DA" stroke-width="4" stroke-linecap="round"/>
+  <!-- Nắp phong bì gấp phía trước -->
+  <polygon points="50,145 190,235 50,305" fill="#FF8FA3"/>
+  <polygon points="330,145 190,235 330,305" fill="#FF758F"/>
+  <polygon points="50,305 190,220 330,305" fill="#FFB3C6"/>
+
+</svg>

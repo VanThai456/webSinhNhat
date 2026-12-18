@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <filter id="neon_4" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur1"/>
+      <feGaussianBlur stdDeviation="16" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Khung nền tối bo góc giúp đèn Neon nổi bật tuyệt đối -->
+  <rect x="20" y="20" width="260" height="300" rx="32" fill="#120E24" stroke="#2D244C" stroke-width="3"/>
+  <!-- Viền ống đèn Neon -->
+  <g filter="url(#neon_4)">
+    <path d="M162,68 L208,68 L208,196 L232,196 L232,236 L208,236 L208,282 L162,282 L162,236 L68,236 L68,200 Z M162,126 L112,196 L162,196 Z" fill-rule="evenodd" fill="none" stroke="#FF2A85" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M162,68 L208,68 L208,196 L232,196 L232,236 L208,236 L208,282 L162,282 L162,236 L68,236 L68,200 Z M162,126 L112,196 L162,196 Z" fill-rule="evenodd" fill="none" stroke="#00F5D4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(3,3)"/>
+    <path d="M162,68 L208,68 L208,196 L232,196 L232,236 L208,236 L208,282 L162,282 L162,236 L68,236 L68,200 Z M162,126 L112,196 L162,196 Z" fill-rule="evenodd" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>

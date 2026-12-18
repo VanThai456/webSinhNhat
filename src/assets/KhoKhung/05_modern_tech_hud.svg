@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <polygon points="50,20 750,20 780,50 780,550 750,580 50,580 20,550 20,50" fill="none" stroke="#00d2ff" stroke-width="2.5"/>
+  <polygon points="58,32 742,32 768,58 768,542 742,568 58,568 32,542 32,58" fill="none" stroke="#00d2ff" stroke-width="0.8" stroke-opacity="0.6"/>
+  <!-- Thick Corner Brackets -->
+  <polyline points="20,100 20,50 50,20 100,20" fill="none" stroke="#00d2ff" stroke-width="5"/>
+  <polyline points="700,20 750,20 780,50 780,100" fill="none" stroke="#00d2ff" stroke-width="5"/>
+  <polyline points="780,500 780,550 750,580 700,580" fill="none" stroke="#00d2ff" stroke-width="5"/>
+  <polyline points="100,580 50,580 20,550 20,500" fill="none" stroke="#00d2ff" stroke-width="5"/>
+  <!-- Accent Bars -->
+  <rect x="320" y="16" width="160" height="8" fill="#00d2ff"/>
+  <rect x="320" y="576" width="160" height="8" fill="#00d2ff"/>
+</svg>

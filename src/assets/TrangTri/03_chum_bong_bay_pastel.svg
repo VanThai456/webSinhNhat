@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 460" width="380" height="460">
+  <defs>
+
+    <radialGradient id="bPink" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FFC2D1"/>
+      <stop offset="100%" stop-color="#FB6F92"/>
+    </radialGradient>
+    <radialGradient id="bBlue" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#ADE8F4"/>
+      <stop offset="100%" stop-color="#0096C7"/>
+    </radialGradient>
+    <radialGradient id="bYellow" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FFF3B0"/>
+      <stop offset="100%" stop-color="#FFB703"/>
+    </radialGradient>
+    <radialGradient id="bPurple" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#E0AAFF"/>
+      <stop offset="100%" stop-color="#9D4EDD"/>
+    </radialGradient>
+    <radialGradient id="bMint" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#B7E4C7"/>
+      <stop offset="100%" stop-color="#40916C"/>
+    </radialGradient>
+
+  </defs>
+
+  <!-- Dây bóng bay uốn lượn tụ về 1 điểm -->
+  <path d="M110,210 Q140,320 190,415" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+  <path d="M270,210 Q240,320 190,415" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+  <path d="M145,155 Q165,290 190,415" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+  <path d="M235,155 Q215,290 190,415" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+  <path d="M190,130 Q190,280 190,415" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+
+  <!-- Bóng trái (Xanh mint) -->
+  <g transform="translate(110, 155) rotate(-14)">
+    <ellipse cx="0" cy="0" rx="42" ry="52" fill="url(#bMint)"/>
+    <polygon points="-5,52 5,52 0,60" fill="#40916C"/>
+    <ellipse cx="-14" cy="-20" rx="7" ry="15" transform="rotate(-20 -14 -20)" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+  <!-- Bóng phải (Tím) -->
+  <g transform="translate(270, 155) rotate(14)">
+    <ellipse cx="0" cy="0" rx="42" ry="52" fill="url(#bPurple)"/>
+    <polygon points="-5,52 5,52 0,60" fill="#9D4EDD"/>
+    <ellipse cx="-14" cy="-20" rx="7" ry="15" transform="rotate(-20 -14 -20)" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+  <!-- Bóng giữa trái (Xanh dương) -->
+  <g transform="translate(145, 105) rotate(-7)">
+    <ellipse cx="0" cy="0" rx="45" ry="56" fill="url(#bBlue)"/>
+    <polygon points="-5,56 5,56 0,64" fill="#0096C7"/>
+    <ellipse cx="-15" cy="-22" rx="8" ry="16" transform="rotate(-20 -15 -22)" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+  <!-- Bóng giữa phải (Vàng) -->
+  <g transform="translate(235, 105) rotate(7)">
+    <ellipse cx="0" cy="0" rx="45" ry="56" fill="url(#bYellow)"/>
+    <polygon points="-5,56 5,56 0,64" fill="#FFB703"/>
+    <ellipse cx="-15" cy="-22" rx="8" ry="16" transform="rotate(-20 -15 -22)" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+  <!-- Bóng trung tâm trên cùng (Hồng) -->
+  <g transform="translate(190, 80)">
+    <ellipse cx="0" cy="0" rx="48" ry="60" fill="url(#bPink)"/>
+    <polygon points="-6,60 6,60 0,68" fill="#FB6F92"/>
+    <ellipse cx="-16" cy="-24" rx="8" ry="18" transform="rotate(-20 -16 -24)" fill="#FFFFFF" opacity="0.6"/>
+  </g>
+  <!-- Nơ buộc chùm dây -->
+  <g transform="translate(190, 412)">
+    <path d="M0,0 C-22,-14 -28,10 -2,4 Z" fill="#FB6F92"/>
+    <path d="M0,0 C22,-14 28,10 2,4 Z" fill="#FB6F92"/>
+    <circle cx="0" cy="1" r="4" fill="#C9184A"/>
+  </g>
+
+</svg>

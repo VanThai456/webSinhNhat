@@ -1,36 +1,47 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore, type ChangeEvent } from "react";
-import { compressImageFile } from "@/lib/image-compression";
-import { categories, type CategorySlug } from "@/lib/invitation-catalog";
+import { useRouter } from "next/navigation";
 import {
-  effectOptions,
-  fontOptions,
-  frameOptions,
-  layoutOptions,
-  paletteOptions,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import logo from "@/assets/image/logo_5.jpg";
+import { useAuth } from "@/components/auth-provider";
+import { getUserInitials } from "@/lib/auth-store";
+import { CUSTOM_TEMPLATE_ID } from "@/lib/invitation-catalog";
+import {
+  ensureLayeredInvitation,
   type InvitationConfig,
   type InvitationDetails,
-  type InvitationGalleryImage,
   type InvitationSections,
   type InvitationTheme,
 } from "@/lib/invitation-config";
 import {
   fetchInvitationForEdit,
+  fetchMyInvitations,
   saveInvitation,
   type InvitationStatus,
 } from "@/lib/invitations-repo";
-import { useAuth } from "@/components/auth-provider";
-import { EditorTabButton, SectionToggle, TextField } from "./editor-controls";
+import {
+  countUploadedImagesInConfig,
+  formatRemainingTime,
+  getPlanLimits,
+  hasParticleLayersInConfig,
+  normalizePlanTier,
+  stripParticleLayersFromConfig,
+} from "@/lib/plans";
+import { CustomTemplateUpgradeGate } from "./custom-template-upgrade-gate";
 import { InvitationPreview } from "./invitation-preview";
+import { StudioEditor } from "./studio-editor";
 
-type EditorTab = "content" | "theme" | "sections";
-type MobileView = "edit" | "preview";
-
-const DRAFT_PREFIX = "thiepmoi.draft.";
+const DRAFT_PREFIX = "thiepmoi.draft.v2.";
 const DRAFT_EVENT = "thiepmoi:draft-change";
-const MAX_GALLERY_IMAGES = 6;
+const HANDOFF_KEY = "thiepmoi.draft-handoff";
 
 function subscribeDraft(callback: () => void) {
   if (typeof window === "undefined") {
@@ -38,7 +49,11 @@ function subscribeDraft(callback: () => void) {
   }
 
   window.addEventListener(DRAFT_EVENT, callback);
-  return () => window.removeEventListener(DRAFT_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(DRAFT_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
 }
 
 function readDraftRaw(storageKey: string): string | null {
@@ -52,37 +67,80 @@ function readDraftRaw(storageKey: string): string | null {
   }
 }
 
-export function InvitationBuilder({
-  backHref,
-  backLabel,
-  defaultConfig,
-  editId,
-  templateLabel,
-}: {
+function readHandoff() {
+  if (typeof window === "undefined") return null;
+  try {
+    const token = new URLSearchParams(window.location.search).get("tiep-tuc");
+    const raw = window.sessionStorage.getItem(HANDOFF_KEY);
+    if (!token || !raw) return null;
+    const handoff = JSON.parse(raw) as { token: string; draft: string };
+    return token === handoff.token ? handoff.draft : null;
+  } catch {
+    return null;
+  }
+}
+
+type BuilderProps = {
   backHref: string;
   backLabel: string;
   defaultConfig: InvitationConfig;
   editId?: string;
+  initialPlanTier?: "free" | "basic" | "pro";
   templateLabel: string;
-}) {
-  const { isConfigured, isLoading: isAuthLoading, user } = useAuth();
-  const storageKey = `${DRAFT_PREFIX}${editId ?? defaultConfig.templateId}`;
+};
 
-  const [config, setConfig] = useState<InvitationConfig>(defaultConfig);
-  const [activeTab, setActiveTab] = useState<EditorTab>("content");
-  const [mobileView, setMobileView] = useState<MobileView>("edit");
-  const [draftDismissed, setDraftDismissed] = useState(Boolean(editId));
-  const [imageStatus, setImageStatus] = useState("");
-  const [imageError, setImageError] = useState("");
+export function InvitationBuilder(props: BuilderProps) {
+  const { isLoading, user } = useAuth();
+  if (isLoading) {
+    return (
+      <p className="mx-auto max-w-6xl px-5 py-12 text-sm text-sage-950" role="status">
+        Đang chuẩn bị trình thiết kế thiệp…
+      </p>
+    );
+  }
+
+  return (
+    <InvitationBuilderSession
+      {...props}
+      key={`${user?.id ?? "guest"}:${props.editId ?? props.defaultConfig.templateId}`}
+    />
+  );
+}
+
+function InvitationBuilderSession({
+  backHref,
+  backLabel,
+  defaultConfig,
+  editId,
+  initialPlanTier = "free",
+  templateLabel,
+}: BuilderProps) {
+  const router = useRouter();
+  const { isConfigured, isLoading: isAuthLoading, signOut, user } = useAuth();
+
+  const [config, setConfig] = useState<InvitationConfig>(() => ({
+    ...defaultConfig,
+    layered: ensureLayeredInvitation(defaultConfig),
+  }));
+  const [past, setPast] = useState<InvitationConfig[]>([]);
+  const [future, setFuture] = useState<InvitationConfig[]>([]);
+  const [canvasScale, setCanvasScale] = useState<85 | 100>(100);
+  const [previewMode, setPreviewMode] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const [draftDismissed, setDraftDismissed] = useState(false);
+  const [draftChanged, setDraftChanged] = useState(false);
   const [isCompressing, setIsCompressing] = useState(false);
 
   const [savedRecord, setSavedRecord] = useState<{
-    galleryImagePaths: string[];
+    expiresAt?: string;
     id: string;
-    imagePath: string | null;
     slug: string;
     status: InvitationStatus;
+    updatedAt: string;
   } | null>(null);
+  const [activeInvitationCount, setActiveInvitationCount] = useState<number | null>(null);
+  const storageKey = `${DRAFT_PREFIX}${user?.id ?? "guest"}.${editId ?? savedRecord?.id ?? defaultConfig.templateId}.${savedRecord?.updatedAt ?? "new"}`;
   const [isLoadingEdit, setIsLoadingEdit] = useState(Boolean(editId));
   const [editLoadError, setEditLoadError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -91,13 +149,15 @@ export function InvitationBuilder({
     "" | "need-auth" | "need-supabase" | "saved"
   >("");
   const [copiedSlug, setCopiedSlug] = useState(false);
+  const [particleGateTargetStatus, setParticleGateTargetStatus] =
+    useState<InvitationStatus | null>(null);
+  const [strippedParticlesNotice, setStrippedParticlesNotice] = useState(false);
+
+  const planTier = normalizePlanTier(user?.planTier ?? initialPlanTier);
+  const planLimits = getPlanLimits(planTier);
 
   useEffect(() => {
-    if (!editId || isAuthLoading) {
-      return;
-    }
-
-    if (!isConfigured || !user) {
+    if (!editId || isAuthLoading || !isConfigured || !user) {
       return;
     }
 
@@ -105,37 +165,36 @@ export function InvitationBuilder({
 
     fetchInvitationForEdit(editId)
       .then((record) => {
-        if (!active) {
-          return;
-        }
+        if (!active) return;
         if (!record) {
           setEditLoadError(
             "Không tìm thấy thiệp này hoặc bạn không có quyền chỉnh sửa.",
           );
         } else {
-          setConfig({
+          const normalized: InvitationConfig = {
             ...record.config,
             content: {
               ...defaultConfig.content,
               ...record.config.content,
               galleryImages: record.config.content.galleryImages ?? [],
             },
+          };
+          setConfig({
+            ...normalized,
+            layered: ensureLayeredInvitation(normalized),
           });
           setSavedRecord({
-            galleryImagePaths: record.gallery_image_paths ?? [],
+            expiresAt: record.expires_at,
             id: record.id,
-            imagePath: record.image_path,
             slug: record.slug,
             status: record.status,
+            updatedAt: record.updated_at,
           });
-          setDraftDismissed(true);
         }
         setIsLoadingEdit(false);
       })
       .catch((error) => {
-        if (!active) {
-          return;
-        }
+        if (!active) return;
         setEditLoadError(
           error instanceof Error ? error.message : "Không thể tải thiệp.",
         );
@@ -149,38 +208,91 @@ export function InvitationBuilder({
 
   const savedDraftRaw = useSyncExternalStore(
     subscribeDraft,
-    () => (editId ? null : readDraftRaw(storageKey)),
+    () => (user && !editId ? readHandoff() : null) ?? readDraftRaw(storageKey),
     () => null,
   );
 
   const hasRestorableDraft =
-    !editId &&
+    (!editId || Boolean(savedRecord)) &&
     !draftDismissed &&
     savedDraftRaw !== null &&
     savedDraftRaw !== JSON.stringify(config);
 
-  function persistDraft(nextConfig: InvitationConfig) {
-    if (typeof window === "undefined") {
+  const persistDraft = useCallback(
+    (nextConfig: InvitationConfig) => {
+      if (typeof window === "undefined") return;
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(nextConfig));
+        window.dispatchEvent(new Event(DRAFT_EVENT));
+      } catch {
+        // Ignore storage quota errors.
+      }
+    },
+    [storageKey],
+  );
+
+  useEffect(() => {
+    if (draftChanged) persistDraft(config);
+  }, [config, draftChanged, persistDraft]);
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (
+        userMenuRef.current &&
+        !userMenuRef.current.contains(event.target as Node)
+      ) {
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
+  useEffect(() => {
+    if (isAuthLoading || !isConfigured || !user) {
       return;
     }
-
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(nextConfig));
-      window.dispatchEvent(new Event(DRAFT_EVENT));
-    } catch {
-      // Ignore storage quota errors (for example, large embedded image).
-    }
-  }
+    let active = true;
+    fetchMyInvitations()
+      .then((rows) => {
+        if (active) {
+          setActiveInvitationCount(rows.length);
+        }
+      })
+      .catch(() => {
+        // Ignore silent quota pre-check failure
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthLoading, isConfigured, user]);
 
   function applyConfig(updater: (prev: InvitationConfig) => InvitationConfig) {
     setSaveState("");
     setSaveError("");
     setCopiedSlug(false);
-    setConfig((prev) => {
-      const next = updater(prev);
-      persistDraft(next);
-      return next;
-    });
+    setDraftChanged(true);
+    setPast((prev) => [...prev.slice(-24), config]);
+    setFuture([]);
+    setConfig(updater);
+  }
+
+  function handleUndo() {
+    const previous = past.at(-1);
+    if (!previous) return;
+    setPast((prev) => prev.slice(0, -1));
+    setFuture((prev) => [config, ...prev]);
+    setDraftChanged(true);
+    setConfig(previous);
+  }
+
+  function handleRedo() {
+    const [next, ...rest] = future;
+    if (!next) return;
+    setPast((prev) => [...prev, config]);
+    setFuture(rest);
+    setDraftChanged(true);
+    setConfig(next);
   }
 
   function updateContent(field: keyof InvitationDetails, value: string) {
@@ -200,6 +312,13 @@ export function InvitationBuilder({
     }));
   }
 
+  function updateThemePatch(patch: Partial<InvitationTheme>) {
+    applyConfig((prev) => ({
+      ...prev,
+      theme: { ...prev.theme, ...patch },
+    }));
+  }
+
   function toggleSection(field: keyof InvitationSections) {
     applyConfig((prev) => ({
       ...prev,
@@ -208,13 +327,16 @@ export function InvitationBuilder({
   }
 
   function handleRestoreDraft() {
-    if (!savedDraftRaw) {
-      return;
-    }
+    if (!savedDraftRaw) return;
     try {
       const parsed = JSON.parse(savedDraftRaw) as Partial<InvitationConfig>;
-      if (parsed && parsed.content && parsed.theme && parsed.sections) {
-        setConfig({
+      if (
+        parsed?.templateId === defaultConfig.templateId &&
+        parsed.content &&
+        parsed.theme &&
+        parsed.sections
+      ) {
+        const merged: InvitationConfig = {
           ...defaultConfig,
           ...parsed,
           content: {
@@ -224,8 +346,15 @@ export function InvitationBuilder({
           },
           sections: { ...defaultConfig.sections, ...parsed.sections },
           theme: { ...defaultConfig.theme, ...parsed.theme },
+        };
+        setConfig({
+          ...merged,
+          layered: ensureLayeredInvitation(merged),
         });
-        setDraftDismissed(true);
+        setPast([]);
+        setFuture([]);
+        handleDismissDraft();
+        setDraftChanged(true);
         setSaveState("");
       }
     } catch {
@@ -233,11 +362,27 @@ export function InvitationBuilder({
     }
   }
 
-  function handleResetDefault() {
-    setConfig(defaultConfig);
+  function handleDismissDraft() {
     setDraftDismissed(true);
-    setImageStatus("");
-    setImageError("");
+    if (readHandoff()) {
+      try {
+        window.sessionStorage.removeItem(HANDOFF_KEY);
+      } catch {
+        // Ignore
+      }
+      window.dispatchEvent(new Event(DRAFT_EVENT));
+    }
+  }
+
+  function handleResetDefault() {
+    setConfig({
+      ...defaultConfig,
+      layered: ensureLayeredInvitation(defaultConfig),
+    });
+    setPast([]);
+    setFuture([]);
+    handleDismissDraft();
+    setDraftChanged(false);
     setSaveState("");
     setSaveError("");
     if (typeof window !== "undefined") {
@@ -245,111 +390,53 @@ export function InvitationBuilder({
         window.localStorage.removeItem(storageKey);
         window.dispatchEvent(new Event(DRAFT_EVENT));
       } catch {
-        // Ignore storage error.
+        // Ignore
       }
     }
   }
 
-  async function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) {
-      return;
-    }
-    setImageError("");
-    setImageStatus("");
-    setIsCompressing(true);
-
+  async function executeSaveToAccount(
+    targetStatus: InvitationStatus,
+    configToSave: InvitationConfig,
+  ) {
+    setIsSaving(true);
     try {
-      const result = await compressImageFile(file);
-      applyConfig((prev) => ({
-        ...prev,
-        content: { ...prev.content, imageDataUrl: result.dataUrl },
-        sections: { ...prev.sections, showImage: true },
-      }));
-      setImageStatus(
-        `Đã tối ưu ảnh (${result.sizeKb} KB) để hiển thị mượt trên di động.`,
-      );
-    } catch (error) {
-      setImageError(
-        error instanceof Error ? error.message : "Không thể xử lý ảnh này.",
-      );
-    } finally {
-      setIsCompressing(false);
-    }
-  }
+      const saved = await saveInvitation({
+        config: configToSave,
+        existingId: savedRecord?.id,
+        expectedUpdatedAt: savedRecord?.updatedAt,
+        status: targetStatus,
+      });
 
-  async function handleGalleryUpload(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
-    if (files.length === 0) {
-      return;
-    }
-
-    const availableSlots =
-      MAX_GALLERY_IMAGES - (config.content.galleryImages?.length ?? 0);
-    if (files.length > availableSlots) {
-      setImageError(
-        `Album Nắng hồng có thể chứa tối đa ${MAX_GALLERY_IMAGES} ảnh. Bạn còn ${availableSlots} vị trí.`,
-      );
-      return;
-    }
-
-    setImageError("");
-    setImageStatus("");
-    setIsCompressing(true);
-
-    try {
-      const newImages: InvitationGalleryImage[] = [];
-      for (const file of files) {
-        const result = await compressImageFile(file);
-        newImages.push({ src: result.dataUrl });
+      setConfig(saved.config);
+      if (!savedRecord) {
+        setActiveInvitationCount((prev) => (prev === null ? 1 : prev + 1));
       }
-
-      applyConfig((prev) => ({
-        ...prev,
-        content: {
-          ...prev.content,
-          galleryImages: [...(prev.content.galleryImages ?? []), ...newImages],
-        },
-        sections: { ...prev.sections, showImage: true },
-      }));
-      setImageStatus(
-        `Đã thêm ${newImages.length} ảnh vào album và tối ưu để xem trên điện thoại.`,
-      );
+      setSavedRecord({
+        expiresAt: saved.expires_at,
+        id: saved.id,
+        slug: saved.slug,
+        status: saved.status,
+        updatedAt: saved.updated_at,
+      });
+      setSaveState("saved");
+      setDraftChanged(false);
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem(storageKey);
+      }
     } catch (error) {
-      setImageError(
-        error instanceof Error ? error.message : "Không thể xử lý ảnh album.",
+      setSaveError(
+        error instanceof Error ? error.message : "Không thể lưu thiệp.",
       );
     } finally {
-      setIsCompressing(false);
+      setIsSaving(false);
     }
-  }
-
-  function handleRemoveGalleryImage(index: number) {
-    applyConfig((prev) => ({
-      ...prev,
-      content: {
-        ...prev.content,
-        galleryImages: (prev.content.galleryImages ?? []).filter(
-          (_, imageIndex) => imageIndex !== index,
-        ),
-      },
-    }));
-    setImageStatus("");
-    setImageError("");
-  }
-
-  function handleRemoveImage() {
-    setImageStatus("");
-    setImageError("");
-    updateContent("imageDataUrl", "");
   }
 
   async function handleSaveToAccount(targetStatus: InvitationStatus) {
-    persistDraft(config);
     setSaveError("");
     setCopiedSlug(false);
+    setStrippedParticlesNotice(false);
 
     if (!isConfigured) {
       setSaveState("need-supabase");
@@ -361,81 +448,128 @@ export function InvitationBuilder({
       return;
     }
 
-    setIsSaving(true);
-    try {
-      const saved = await saveInvitation({
-        config,
-        existingGalleryPaths: savedRecord?.galleryImagePaths ?? [],
-        existingId: savedRecord?.id ?? editId,
-        existingImagePath: savedRecord?.imagePath ?? null,
-        status: targetStatus,
-      });
-
-      setConfig(saved.config);
-      setSavedRecord({
-        galleryImagePaths: saved.gallery_image_paths ?? [],
-        id: saved.id,
-        imagePath: saved.image_path,
-        slug: saved.slug,
-        status: saved.status,
-      });
-      setSaveState("saved");
-
-      if (typeof window !== "undefined") {
-        try {
-          window.localStorage.removeItem(storageKey);
-          window.dispatchEvent(new Event(DRAFT_EVENT));
-        } catch {
-          // Ignore storage error.
-        }
-      }
-    } catch (error) {
-      setSaveError(
-        error instanceof Error ? error.message : "Không thể lưu thiệp lúc này.",
-      );
-    } finally {
-      setIsSaving(false);
+    if (
+      !savedRecord &&
+      defaultConfig.templateId === CUSTOM_TEMPLATE_ID &&
+      !planLimits.canUseCustomTemplate
+    ) {
+      setSaveError("Chỉ gói Basic (49k) và Pro (99k) mới được tự tạo thiệp từ đầu.");
+      return;
     }
+
+    const uploadedCount = countUploadedImagesInConfig(config);
+    if (uploadedCount > planLimits.maxImagesPerInvitation) {
+      setSaveError(
+        `Gói ${planLimits.name} chỉ cho phép tối đa ${planLimits.maxImagesPerInvitation} ảnh tải lên trên mỗi thiệp (hiện có ${uploadedCount} ảnh).`,
+      );
+      return;
+    }
+
+    if (
+      !savedRecord &&
+      activeInvitationCount !== null &&
+      activeInvitationCount >= planLimits.maxInvitations
+    ) {
+      setSaveError(
+        `Gói ${planLimits.name} chỉ tạo tối đa ${planLimits.maxInvitations} thiệp. Hãy xóa bớt thiệp cũ trong Thiệp của tôi hoặc nâng cấp gói.`,
+      );
+      return;
+    }
+
+    if (!planLimits.canUseEffects && hasParticleLayersInConfig(config)) {
+      setParticleGateTargetStatus(targetStatus);
+      return;
+    }
+
+    await executeSaveToAccount(targetStatus, config);
+  }
+
+  async function handleConfirmStripParticlesAndSave() {
+    if (!particleGateTargetStatus) return;
+    const targetStatus = particleGateTargetStatus;
+    setParticleGateTargetStatus(null);
+    const cleanedConfig = stripParticleLayersFromConfig(config);
+    applyConfig(() => cleanedConfig);
+    setStrippedParticlesNotice(true);
+    await executeSaveToAccount(targetStatus, cleanedConfig);
   }
 
   async function handleCopyShareLink() {
-    if (!savedRecord) {
-      return;
-    }
+    if (!savedRecord) return;
     const shareUrl = `${window.location.origin}/thiep/${savedRecord.slug}`;
     await navigator.clipboard.writeText(shareUrl);
     setCopiedSlug(true);
   }
 
-  const currentPalette =
-    paletteOptions.find((item) => item.id === config.theme.paletteId) ??
-    paletteOptions[0];
-
   const redirectTarget = editId
     ? `/tao-thiep/${defaultConfig.templateId}?id=${encodeURIComponent(editId)}`
     : `/tao-thiep/${defaultConfig.templateId}`;
 
+  useEffect(() => {
+    if (!isAuthLoading && isConfigured && !user) {
+      router.replace(`/dang-nhap?redirect=${encodeURIComponent(redirectTarget)}`);
+    }
+  }, [isAuthLoading, isConfigured, redirectTarget, router, user]);
+
+  if (!isAuthLoading && isConfigured && !user) {
+    return (
+      <section className="mx-auto max-w-2xl px-5 py-16 sm:px-8">
+        <div className="rounded-3xl border border-sage-100 bg-white p-7 text-center shadow-[0_8px_30px_rgba(34,58,48,0.05)]">
+          <h1 className="text-2xl font-semibold text-sage-950">
+            Đăng nhập để tiếp tục thiết kế thiệp
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-sage-950/70">
+            Vui lòng đăng nhập để hệ thống xác định đúng gói (Free, Basic hoặc Pro), hạn mức ảnh và quyền chỉnh sửa của tài khoản bạn.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-sage-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-800"
+              href={`/dang-nhap?redirect=${encodeURIComponent(redirectTarget)}`}
+            >
+              Đăng nhập ngay
+            </Link>
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-sage-200 px-6 py-2.5 text-sm font-semibold text-sage-900 transition-colors hover:bg-sage-50"
+              href={backHref}
+            >
+              Quay lại
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (
+    !isAuthLoading &&
+    !editId &&
+    defaultConfig.templateId === CUSTOM_TEMPLATE_ID &&
+    !planLimits.canUseCustomTemplate
+  ) {
+    return <CustomTemplateUpgradeGate />;
+  }
+
   if (editId && !isAuthLoading && (!isConfigured || !user)) {
     return (
       <section className="mx-auto max-w-2xl px-5 py-16 sm:px-8">
-        <div className="rounded-3xl border border-rose-100 bg-white p-7 text-center shadow-[0_8px_30px_rgba(115,45,67,0.05)]">
-          <h1 className="text-2xl font-semibold text-rose-950">
+        <div className="rounded-3xl border border-sage-100 bg-white p-7 text-center shadow-[0_8px_30px_rgba(34,58,48,0.05)]">
+          <h1 className="text-2xl font-semibold text-sage-950">
             Đăng nhập để chỉnh sửa thiệp của bạn
           </h1>
-          <p className="mt-3 text-sm leading-6 text-rose-950/70">
+          <p className="mt-3 text-sm leading-6 text-sage-950/70">
             {!isConfigured
               ? "Dự án chưa cấu hình biến môi trường Supabase (.env.local) để tải thiệp đã lưu."
               : "Chỉ chủ sở hữu thiệp mới có quyền mở và chỉnh sửa thiết kế này."}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-rose-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-800"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-sage-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-800"
               href={`/dang-nhap?redirect=${encodeURIComponent(redirectTarget)}`}
             >
               Đăng nhập ngay
             </Link>
             <Link
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-rose-200 px-6 py-2.5 text-sm font-semibold text-rose-900 transition-colors hover:bg-rose-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-sage-200 px-6 py-2.5 text-sm font-semibold text-sage-900 transition-colors hover:bg-sage-50"
               href="/thiep-cua-toi"
             >
               Về Thiệp của tôi
@@ -449,7 +583,7 @@ export function InvitationBuilder({
   if (editId && (isLoadingEdit || isAuthLoading)) {
     return (
       <section className="mx-auto min-h-96 max-w-6xl px-5 py-16 sm:px-8">
-        <p className="text-sm font-medium text-rose-700">
+        <p className="text-sm font-medium text-sage-700">
           Đang tải dữ liệu thiệp từ Supabase...
         </p>
       </section>
@@ -459,12 +593,12 @@ export function InvitationBuilder({
   if (editLoadError) {
     return (
       <section className="mx-auto max-w-2xl px-5 py-16 sm:px-8">
-        <div className="rounded-3xl border border-rose-100 bg-white p-7 text-center shadow-[0_8px_30px_rgba(115,45,67,0.05)]">
-          <p className="text-base font-semibold text-rose-950">
+        <div className="rounded-3xl border border-sage-100 bg-white p-7 text-center shadow-[0_8px_30px_rgba(34,58,48,0.05)]">
+          <p className="text-base font-semibold text-sage-950">
             {editLoadError}
           </p>
           <Link
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-rose-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-800"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-sage-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-800"
             href="/thiep-cua-toi"
           >
             Quay lại Thiệp của tôi
@@ -474,719 +608,542 @@ export function InvitationBuilder({
     );
   }
 
-  return (
-    <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-8 sm:pb-20 sm:pt-10">
-      <Link
-        className="text-sm font-medium text-rose-700 hover:text-rose-900"
-        href={backHref}
-      >
-        &larr; {backLabel}
-      </Link>
+  const studioLayout = ensureLayeredInvitation(config);
+  const remainingInfo = savedRecord?.expiresAt
+    ? formatRemainingTime(savedRecord.expiresAt)
+    : null;
+  const reachedInvitationLimit =
+    !savedRecord &&
+    activeInvitationCount !== null &&
+    activeInvitationCount >= planLimits.maxInvitations;
 
-      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-rose-700">
-            {savedRecord ? "Đang chỉnh sửa thiệp đã lưu" : templateLabel}
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-rose-950 sm:text-4xl">
-            Thiết kế thiệp mời của bạn
+  if (
+    !editId &&
+    !isAuthLoading &&
+    defaultConfig.templateId === CUSTOM_TEMPLATE_ID &&
+    !planLimits.canUseCustomTemplate
+  ) {
+    return (
+      <section className="mx-auto max-w-xl px-5 py-16 sm:px-8">
+        <div className="rounded-3xl border border-sage-100 bg-white p-7 text-center shadow-[0_12px_40px_rgba(34,58,48,0.08)] sm:p-9">
+          <span className="inline-flex rounded-full bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+            Tính năng gói Basic &amp; Pro
+          </span>
+          <h1 className="mt-4 font-[family-name:var(--font-lora)] text-2xl font-bold text-sage-950 sm:text-3xl">
+            Tự tạo thiệp từ đầu dành cho gói Basic và Pro
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-rose-950/70">
-            Chỉnh nội dung, bố cục, màu sắc, khung viền và xem thử ngay trên
-            tấm thiệp. Khi bấm lưu, thiệp và ảnh sẽ được lưu vào tài khoản
-            Supabase của bạn.
+          <p className="mt-3 text-sm leading-6 text-sage-950/75">
+            {user
+              ? "Tài khoản của bạn đang ở gói Free (chỉ tạo tối đa 1 thiệp từ 25 mẫu có sẵn, hạn dùng 1 tuần)."
+              : "Gói Free miễn phí hỗ trợ dùng 25 mẫu có sẵn. Hãy nâng cấp gói Basic (49.000 ₫) hoặc Pro (99.000 ₫) để mở khóa Tự tạo thiệp từ đầu và tùy chỉnh toàn bộ tiện ích."}
           </p>
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-sage-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-sage-800"
+              href="/thanh-toan?goi=basic"
+            >
+              Nâng cấp Basic (49.000 ₫)
+            </Link>
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-peach-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-peach-600"
+              href="/thanh-toan?goi=pro"
+            >
+              Nâng cấp Pro (99.000 ₫)
+            </Link>
+          </div>
+          <div className="mt-4">
+            <Link
+              className="inline-flex min-h-10 items-center justify-center text-xs font-semibold text-sage-800 underline underline-offset-4 hover:text-sage-950"
+              href="/mau"
+            >
+              &larr; Quay lại chọn mẫu có sẵn miễn phí
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="studio-shell flex h-dvh flex-col overflow-hidden bg-[#eef2ef]">
+      {/* Unified Single Studio Top Header */}
+      <header className="studio-header sticky top-0 z-40 flex h-12 shrink-0 items-center justify-between gap-1.5 border-b border-sage-200/90 bg-white px-2 shadow-[0_1px_6px_rgba(22,38,32,0.04)] sm:h-14 sm:gap-2 sm:px-4">
+        {/* Left: Back, Brand, Undo / Redo */}
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+          <Link
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-sage-200 bg-sage-50 px-2.5 text-xs font-semibold text-sage-900 transition hover:bg-sage-100"
+            href={backHref}
+            title={backLabel}
+          >
+            <span>&larr;</span>
+            <span className="hidden sm:inline">{backLabel}</span>
+          </Link>
+
+          <Link
+            className="hidden items-center gap-2 text-base font-bold tracking-tight text-sage-950 md:flex"
+            href="/"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-sage-100">
+              <Image
+                alt=""
+                className="size-full object-contain"
+                height={32}
+                src={logo}
+                width={32}
+              />
+            </span>
+            <span>LiveBday</span>
+          </Link>
+
+          {!previewMode ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="mx-0.5 hidden h-5 w-px bg-sage-200 sm:inline-block"
+              />
+              <button
+                className="inline-flex size-8 items-center justify-center rounded-lg border border-sage-200 bg-white text-sm font-semibold text-sage-900 transition hover:bg-sage-50 disabled:opacity-35"
+                disabled={past.length === 0}
+                onClick={handleUndo}
+                title="Hoàn tác"
+                type="button"
+              >
+                ↩
+              </button>
+              <button
+                className="inline-flex size-8 items-center justify-center rounded-lg border border-sage-200 bg-white text-sm font-semibold text-sage-900 transition hover:bg-sage-50 disabled:opacity-35"
+                disabled={future.length === 0}
+                onClick={handleRedo}
+                title="Làm lại"
+                type="button"
+              >
+                ↪
+              </button>
+            </>
+          ) : null}
         </div>
 
-        <button
-          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-900 transition-colors hover:bg-rose-50"
-          onClick={handleResetDefault}
-          type="button"
-        >
-          Đặt lại mặc định
-        </button>
-      </div>
+        {/* Center: Template status, Plan quota & Zoom */}
+        <div className="hidden min-w-0 items-center gap-2 lg:flex">
+          <span className="truncate text-xs font-medium text-sage-950/70">
+            {savedRecord ? "Đang sửa thiệp đã lưu" : templateLabel}
+          </span>
+          <span className="shrink-0 rounded-full bg-sage-100 px-2 py-0.5 text-[11px] font-semibold text-sage-900">
+            Gói {planLimits.name}
+            {activeInvitationCount !== null
+              ? ` (${activeInvitationCount}/${planLimits.maxInvitations})`
+              : ""}
+          </span>
+          {remainingInfo ? (
+            <span
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                remainingInfo.isExpiringSoon
+                  ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+                  : "bg-sage-50 text-sage-800 ring-1 ring-sage-200"
+              }`}
+              title={
+                remainingInfo.expiresAtText
+                  ? `Hết hạn lúc ${remainingInfo.expiresAtText}`
+                  : undefined
+              }
+            >
+              Hạn: {remainingInfo.label}
+            </span>
+          ) : null}
+          {draftChanged ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-sage-50 px-2.5 py-0.5 text-[11px] font-medium text-sage-800 ring-1 ring-sage-200/70">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500" />
+              Đã lưu nháp
+            </span>
+          ) : null}
+          {!previewMode ? (
+            <button
+              className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                canvasScale === 85
+                  ? "bg-sage-700 text-white"
+                  : "bg-sage-50 text-sage-800 ring-1 ring-sage-200 hover:bg-sage-100"
+              }`}
+              onClick={() => setCanvasScale(canvasScale === 100 ? 85 : 100)}
+              title="Thu phóng khung xem"
+              type="button"
+            >
+              {canvasScale}%
+            </button>
+          ) : null}
+        </div>
 
-      {hasRestorableDraft ? (
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-sm text-rose-950 sm:flex-row sm:items-center sm:justify-between">
-          <p>Bạn có bản nháp đã chỉnh sửa trước đó trên trình duyệt này.</p>
-          <div className="flex items-center gap-2">
-            <button
-              className="rounded-full bg-rose-700 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-800"
-              onClick={handleRestoreDraft}
-              type="button"
+        {/* Right: Reset, Preview, Save Draft, Publish, User */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            className="hidden h-9 items-center justify-center rounded-full border border-sage-200 bg-white px-3 text-xs font-semibold text-sage-900 transition hover:bg-sage-50 disabled:opacity-50 md:inline-flex"
+            disabled={isSaving || isCompressing}
+            onClick={handleResetDefault}
+            type="button"
+          >
+            Đặt lại
+          </button>
+
+          <button
+            className={`${
+              previewMode ? "inline-flex" : "hidden md:inline-flex"
+            } h-9 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition sm:px-3.5 ${
+              previewMode
+                ? "border-sage-700 bg-sage-100 text-sage-950"
+                : "border-sage-200 bg-white text-sage-900 hover:bg-sage-50"
+            }`}
+            onClick={() => setPreviewMode((prev) => !prev)}
+            type="button"
+          >
+            <span>{previewMode ? "← Sửa tiếp" : "👁 Xem trước"}</span>
+          </button>
+
+          <button
+            className="inline-flex h-8 items-center justify-center rounded-full border border-sage-200 bg-white px-2.5 text-[11px] font-semibold text-sage-900 transition hover:bg-sage-50 disabled:opacity-60 sm:h-9 sm:px-3.5 sm:text-xs"
+            disabled={isSaving || isCompressing}
+            onClick={() => handleSaveToAccount("draft")}
+            type="button"
+          >
+            Lưu nháp
+          </button>
+
+          <button
+            className="inline-flex h-9 items-center justify-center rounded-full bg-sage-800 px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-sage-900 disabled:opacity-60 sm:px-4"
+            data-gsap-btn="primary"
+            disabled={isSaving || isCompressing}
+            onClick={() => handleSaveToAccount("published")}
+            type="button"
+          >
+            {isSaving
+              ? "Đang lưu..."
+              : savedRecord
+                ? "Cập nhật"
+                : "Lưu & Xuất bản"}
+          </button>
+
+          {user ? (
+            <div className="relative ml-0.5" ref={userMenuRef}>
+              <button
+                aria-expanded={userMenuOpen}
+                aria-label="Tài khoản"
+                className={`relative flex size-9 items-center justify-center rounded-full text-xs font-bold text-white transition ${
+                  user.isUpgraded
+                    ? "bg-gradient-to-tr from-amber-400 via-yellow-300 to-peach-500 p-[2px]"
+                    : "bg-sage-700"
+                }`}
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                type="button"
+              >
+                {user.avatarUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    alt={user.name}
+                    className="size-full rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                    src={user.avatarUrl}
+                  />
+                ) : (
+                  <span className="flex size-full items-center justify-center rounded-full bg-sage-700">
+                    {getUserInitials(user.name)}
+                  </span>
+                )}
+              </button>
+
+              {userMenuOpen ? (
+                <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-sage-100 bg-white p-2 text-xs shadow-lg">
+                  <div className="border-b border-sage-100 px-3 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate font-semibold text-sage-950">
+                        {user.name}
+                      </p>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          planTier === "pro"
+                            ? "bg-amber-500 text-white"
+                            : planTier === "basic"
+                              ? "bg-peach-500 text-white"
+                              : "bg-sage-100 text-sage-800"
+                        }`}
+                      >
+                        Gói {planLimits.name}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-[11px] text-sage-950/60">
+                      {user.email}
+                    </p>
+                  </div>
+                  <Link
+                    className="mt-1 block w-full rounded-xl px-3 py-2 text-left font-medium text-sage-900 transition hover:bg-sage-50"
+                    href="/bang-gia"
+                    onClick={() => setUserMenuOpen(false)}
+                  >
+                    {planTier === "pro" ? "Xem gói đang dùng" : "Nâng cấp gói"}
+                  </Link>
+                  <button
+                    className="mt-0.5 w-full rounded-xl px-3 py-2 text-left font-medium text-red-700 transition hover:bg-red-50"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      void signOut();
+                    }}
+                    type="button"
+                  >
+                    Đăng xuất
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <Link
+              className="hidden h-9 items-center justify-center rounded-full border border-sage-200 px-3 text-xs font-semibold text-sage-900 hover:bg-sage-50 md:inline-flex"
+              href={`/dang-nhap?redirect=${encodeURIComponent(redirectTarget)}`}
             >
-              Khôi phục nháp
-            </button>
-            <button
-              className="rounded-full border border-rose-200 bg-white px-4 py-1.5 text-xs font-medium text-rose-900 transition-colors hover:bg-rose-50"
-              onClick={() => setDraftDismissed(true)}
-              type="button"
-            >
-              Bỏ qua
-            </button>
-          </div>
+              Đăng nhập
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {/* Compact Notification Strip (only rendered when needed) */}
+      {(hasRestorableDraft ||
+        reachedInvitationLimit ||
+        Boolean(saveError) ||
+        saveState === "need-supabase" ||
+        saveState === "need-auth" ||
+        (saveState === "saved" && Boolean(savedRecord))) ? (
+        <div className="shrink-0 space-y-2 border-b border-sage-200/80 bg-[#faf8f4] px-3 py-2 sm:px-4">
+          {reachedInvitationLimit ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-950">
+              <p className="font-medium">
+                Gói {planLimits.name} đã đạt tối đa {planLimits.maxInvitations} thiệp ({activeInvitationCount}/{planLimits.maxInvitations}). Hãy xóa bớt thiệp cũ trong Thiệp của tôi hoặc nâng cấp để lưu thêm.
+              </p>
+              <Link
+                className="rounded-full bg-sage-800 px-3 py-1 font-semibold text-white hover:bg-sage-900"
+                href={planTier === "free" ? "/thanh-toan?goi=basic" : "/bang-gia"}
+              >
+                Nâng cấp gói
+              </Link>
+            </div>
+          ) : null}
+          {hasRestorableDraft ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-sage-950">
+              <p>Bạn có bản nháp đã chỉnh sửa trước đó trên trình duyệt này.</p>
+              <div className="flex items-center gap-2">
+                <button
+                  className="rounded-full bg-sage-700 px-3 py-1 font-semibold text-white hover:bg-sage-800"
+                  onClick={handleRestoreDraft}
+                  type="button"
+                >
+                  Khôi phục nháp
+                </button>
+                <button
+                  className="rounded-full border border-sage-200 bg-white px-3 py-1 font-medium text-sage-900 hover:bg-sage-50"
+                  onClick={handleDismissDraft}
+                  type="button"
+                >
+                  Bỏ qua
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {saveError ? (
+            <p className="text-xs font-medium text-red-700">{saveError}</p>
+          ) : null}
+
+          {saveState === "need-supabase" ? (
+            <p className="text-xs text-amber-900">
+              Chưa có cấu hình Supabase (.env.local) — bản thiết kế đang được giữ tạm trên trình duyệt.
+            </p>
+          ) : null}
+
+          {saveState === "need-auth" ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-sage-950">
+              <p>Hãy đăng nhập để lưu thiệp vào tài khoản và tạo link chia sẻ.</p>
+              <button
+                className="rounded-full bg-sage-700 px-3.5 py-1 font-semibold text-white hover:bg-sage-800"
+                onClick={() => {
+                  try {
+                    const token = crypto.randomUUID();
+                    window.sessionStorage.setItem(
+                      HANDOFF_KEY,
+                      JSON.stringify({ token, draft: JSON.stringify(config) }),
+                    );
+                    const destination = new URL(
+                      redirectTarget,
+                      window.location.origin,
+                    );
+                    destination.searchParams.set("tiep-tuc", token);
+                    router.push(
+                      `/dang-nhap?redirect=${encodeURIComponent(
+                        destination.pathname + destination.search,
+                      )}`,
+                    );
+                  } catch {
+                    setSaveError(
+                      "Trình duyệt không đủ chỗ chuyển bản nháp qua đăng nhập. Hãy giảm số ảnh rồi thử lại.",
+                    );
+                  }
+                }}
+                type="button"
+              >
+                Đi tới trang đăng nhập &rarr;
+              </button>
+            </div>
+          ) : null}
+
+          {saveState === "saved" && savedRecord ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-950">
+              <p>
+                <span className="font-semibold">
+                  {savedRecord.status === "published"
+                    ? "Đã lưu & bật link chia sẻ:"
+                    : "Đã lưu bản nháp:"}
+                </span>{" "}
+                <code>/thiep/{savedRecord.slug}</code>
+                {strippedParticlesNotice ? (
+                  <span className="ml-2 font-medium text-amber-800">
+                    (Đã tự động gỡ hiệu ứng hạt theo gói Free)
+                  </span>
+                ) : null}
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  className="rounded-full bg-emerald-700 px-3 py-1 font-semibold text-white hover:bg-emerald-800"
+                  onClick={handleCopyShareLink}
+                  type="button"
+                >
+                  {copiedSlug ? "Đã sao chép link" : "Sao chép link"}
+                </button>
+                <Link
+                  className="rounded-full border border-emerald-300 bg-white px-3 py-1 font-semibold text-emerald-900 hover:bg-emerald-100"
+                  href={`/thiep/${savedRecord.slug}`}
+                  target="_blank"
+                >
+                  Mở xem thiệp ↗
+                </Link>
+                <Link
+                  className="rounded-full border border-emerald-300 bg-white px-3 py-1 font-semibold text-emerald-900 hover:bg-emerald-100"
+                  href="/thiep-cua-toi"
+                >
+                  Thiệp của tôi
+                </Link>
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      <div className="sticky top-[77px] z-30 -mx-5 mt-6 border-y border-rose-100 bg-[#fffaf6]/95 px-5 py-2.5 backdrop-blur-md sm:-mx-8 sm:px-8 lg:hidden">
-        <div className="grid grid-cols-2 gap-2 rounded-full bg-rose-100/70 p-1">
-          <button
-            className={`min-h-10 rounded-full text-sm font-semibold transition ${
-              mobileView === "edit"
-                ? "bg-white text-rose-950 shadow-sm"
-                : "text-rose-900/70"
+      {/* Main Studio Area or Full Preview Mode */}
+      <div className="flex min-h-0 flex-1 flex-col">
+        {previewMode ? (
+          <div className="h-full overflow-y-auto px-4 py-8 sm:p-10">
+            <InvitationPreview
+              autoPlayMusic
+              cardTitle={templateLabel}
+              config={config}
+              enableMusic
+              interactiveRsvp
+              showBranding={planLimits.showBrandingWatermark}
+            />
+          </div>
+        ) : (
+          <div
+            aria-busy={isSaving}
+            className={`flex min-h-0 min-w-0 flex-1 flex-col ${
+              isSaving ? "pointer-events-none opacity-65" : ""
             }`}
-            onClick={() => setMobileView("edit")}
-            type="button"
           >
-            Chỉnh sửa
-          </button>
-          <button
-            className={`min-h-10 rounded-full text-sm font-semibold transition ${
-              mobileView === "preview"
-                ? "bg-white text-rose-950 shadow-sm"
-                : "text-rose-900/70"
-            }`}
-            onClick={() => setMobileView("preview")}
-            type="button"
-          >
-            Xem trước thiệp
-          </button>
-        </div>
+            <StudioEditor
+              canvasScale={canvasScale}
+              content={config.content}
+              layout={studioLayout}
+              onContent={updateContent}
+              onLayout={(layered) => applyConfig((prev) => ({ ...prev, layered }))}
+              onTheme={updateTheme}
+              onThemePatch={updateThemePatch}
+              onToggleSection={toggleSection}
+              onUploadState={setIsCompressing}
+              planTier={planTier}
+              sections={config.sections}
+              theme={config.theme}
+            />
+          </div>
+        )}
       </div>
 
-      <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(23rem,0.98fr)] lg:gap-10">
-        <div className={mobileView === "edit" ? "block" : "hidden lg:block"}>
-          <div className="rounded-3xl border border-rose-100 bg-white p-4 shadow-[0_8px_30px_rgba(115,45,67,0.04)] sm:p-6">
-            <div
-              aria-label="Nhóm tùy chỉnh thiệp"
-              className="grid grid-cols-3 gap-1.5 rounded-2xl bg-rose-50 p-1.5"
-              role="tablist"
-            >
-              <EditorTabButton
-                active={activeTab === "content"}
-                label="Nội dung"
-                onClick={() => setActiveTab("content")}
-              />
-              <EditorTabButton
-                active={activeTab === "theme"}
-                label="Giao diện"
-                onClick={() => setActiveTab("theme")}
-              />
-              <EditorTabButton
-                active={activeTab === "sections"}
-                label="Ảnh & Phần"
-                onClick={() => setActiveTab("sections")}
-              />
-            </div>
-
-            {activeTab === "content" ? (
-              <div className="mt-6 space-y-5">
-                <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-rose-950">
-                    Nhóm độ tuổi
-                  </span>
-                  <select
-                    className="min-h-12 w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-base text-rose-950 outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
-                    onChange={(event) =>
-                      applyConfig((prev) => ({
-                        ...prev,
-                        categorySlug: event.target.value as CategorySlug,
-                      }))
-                    }
-                    value={config.categorySlug}
-                  >
-                    {categories.map((category) => (
-                      <option key={category.slug} value={category.slug}>
-                        {category.name} ({category.age})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <TextField
-                  label="Tiêu đề trên thiệp"
-                  onChange={(value) => updateContent("headline", value)}
-                  placeholder="Ví dụ: Cùng thổi nến nhé!"
-                  value={config.content.headline}
-                />
-
-                <TextField
-                  label="Tên người tổ chức sinh nhật"
-                  onChange={(value) => updateContent("name", value)}
-                  placeholder="Ví dụ: Minh Anh"
-                  value={config.content.name}
-                />
-
-                {config.sections.showAge ? (
-                  <TextField
-                    label="Dòng tuổi mới / kỷ niệm"
-                    onChange={(value) => updateContent("age", value)}
-                    placeholder="Ví dụ: Mừng bé tròn 1 tuổi"
-                    value={config.content.age}
-                  />
-                ) : (
-                  <p className="rounded-2xl bg-rose-50/70 px-4 py-3 text-xs text-rose-900/80">
-                    Phần tuổi mới đang được tắt. Bạn có thể bật lại ở mục{" "}
-                    <strong>Ảnh &amp; Phần</strong>.
-                  </p>
-                )}
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <TextField
-                    label="Ngày tổ chức"
-                    onChange={(value) => updateContent("date", value)}
-                    type="date"
-                    value={config.content.date}
-                  />
-                  <TextField
-                    label="Giờ đón khách"
-                    onChange={(value) => updateContent("time", value)}
-                    type="time"
-                    value={config.content.time}
-                  />
-                </div>
-
-                <TextField
-                  label="Địa điểm"
-                  onChange={(value) => updateContent("venue", value)}
-                  placeholder="Tên nhà hàng, địa chỉ cụ thể..."
-                  value={config.content.venue}
-                />
-
-                {config.sections.showVenueMap ? (
-                  <TextField
-                    label="Link Google Maps chỉ đường (không bắt buộc)"
-                    onChange={(value) => updateContent("mapUrl", value)}
-                    placeholder="https://maps.app.goo.gl/..."
-                    type="url"
-                    value={config.content.mapUrl}
-                  />
-                ) : null}
-
-                {config.sections.showMessage ? (
-                  <label className="block">
-                    <span className="mb-2 block text-sm font-medium text-rose-950">
-                      Lời nhắn gửi khách mời
-                    </span>
-                    <textarea
-                      className="min-h-28 w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-base text-rose-950 outline-none transition placeholder:text-rose-950/40 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
-                      onChange={(event) =>
-                        updateContent("message", event.target.value)
-                      }
-                      placeholder="Viết lời mời thân tình của bạn"
-                      value={config.content.message}
-                    />
-                  </label>
-                ) : null}
-              </div>
-            ) : null}
-
-            {activeTab === "theme" ? (
-              <div className="mt-6 space-y-6">
-                <div>
-                  <h2 className="text-sm font-semibold text-rose-950">
-                    Bố cục thiệp
-                  </h2>
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    {layoutOptions.map((layout) => {
-                      const selected = config.theme.layoutId === layout.id;
-                      return (
-                        <button
-                          className={`rounded-2xl border p-3.5 text-left transition ${
-                            selected
-                              ? "border-rose-600 bg-rose-50/70 ring-2 ring-rose-200"
-                              : "border-rose-100 bg-white hover:border-rose-200 hover:bg-rose-50/40"
-                          }`}
-                          key={layout.id}
-                          onClick={() => updateTheme("layoutId", layout.id)}
-                          type="button"
-                        >
-                          <p className="text-sm font-semibold text-rose-950">
-                            {layout.name}
-                          </p>
-                          <p className="mt-1 text-xs leading-5 text-rose-950/65">
-                            {layout.description}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-rose-950">
-                      Bảng màu
-                    </h2>
-                    {config.theme.customBackground || config.theme.customAccent ? (
-                      <button
-                        className="text-xs font-medium text-rose-700 hover:text-rose-900"
-                        onClick={() =>
-                          applyConfig((prev) => ({
-                            ...prev,
-                            theme: {
-                              ...prev.theme,
-                              customAccent: undefined,
-                              customBackground: undefined,
-                            },
-                          }))
-                        }
-                        type="button"
-                      >
-                        Dùng lại màu gợi ý
-                      </button>
-                    ) : null}
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {paletteOptions.map((palette) => {
-                      const selected =
-                        config.theme.paletteId === palette.id &&
-                        !config.theme.customBackground &&
-                        !config.theme.customAccent;
-
-                      return (
-                        <button
-                          className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition ${
-                            selected
-                              ? "border-rose-600 bg-rose-50/70 ring-2 ring-rose-200"
-                              : "border-rose-100 bg-white hover:border-rose-200"
-                          }`}
-                          key={palette.id}
-                          onClick={() =>
-                            applyConfig((prev) => ({
-                              ...prev,
-                              theme: {
-                                ...prev.theme,
-                                customAccent: undefined,
-                                customBackground: undefined,
-                                paletteId: palette.id,
-                              },
-                            }))
-                          }
-                          type="button"
-                        >
-                          <span
-                            className="flex size-7 shrink-0 items-center justify-center rounded-full border border-black/10"
-                            style={{ backgroundColor: palette.background }}
-                          >
-                            <span
-                              className="size-3 rounded-full"
-                              style={{ backgroundColor: palette.accent }}
-                            />
-                          </span>
-                          <span className="text-xs font-semibold text-rose-950">
-                            {palette.name}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-2 gap-3 rounded-2xl border border-rose-100 bg-rose-50/40 p-3">
-                    <label className="flex items-center justify-between gap-2 text-xs font-medium text-rose-950">
-                      <span>Tùy chỉnh nền</span>
-                      <input
-                        aria-label="Màu nền tùy chỉnh"
-                        className="h-8 w-11 cursor-pointer rounded-lg border border-rose-200 bg-white p-0.5"
-                        onChange={(event) =>
-                          updateTheme("customBackground", event.target.value)
-                        }
-                        type="color"
-                        value={
-                          config.theme.customBackground ||
-                          currentPalette.background
-                        }
-                      />
-                    </label>
-                    <label className="flex items-center justify-between gap-2 text-xs font-medium text-rose-950">
-                      <span>Màu nhấn chữ</span>
-                      <input
-                        aria-label="Màu nhấn tùy chỉnh"
-                        className="h-8 w-11 cursor-pointer rounded-lg border border-rose-200 bg-white p-0.5"
-                        onChange={(event) =>
-                          updateTheme("customAccent", event.target.value)
-                        }
-                        type="color"
-                        value={config.theme.customAccent || currentPalette.accent}
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-sm font-semibold text-rose-950">
-                    Phong cách chữ
-                  </h2>
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
-                    {fontOptions.map((font) => {
-                      const selected = config.theme.fontId === font.id;
-                      return (
-                        <button
-                          className={`rounded-2xl border p-3 text-left transition ${
-                            selected
-                              ? "border-rose-600 bg-rose-50/70 ring-2 ring-rose-200"
-                              : "border-rose-100 bg-white hover:border-rose-200"
-                          }`}
-                          key={font.id}
-                          onClick={() => updateTheme("fontId", font.id)}
-                          style={{ fontFamily: font.fontFamily }}
-                          type="button"
-                        >
-                          <p className="text-sm font-semibold text-rose-950">
-                            {font.name}
-                          </p>
-                          <p className="mt-0.5 text-xs text-rose-950/65">
-                            {font.sample}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-sm font-semibold text-rose-950">
-                    Khung viền
-                  </h2>
-                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                    {frameOptions.map((frame) => {
-                      const selected = config.theme.frameId === frame.id;
-                      return (
-                        <button
-                          className={`min-h-11 rounded-2xl border px-3 py-2 text-xs font-semibold transition ${
-                            selected
-                              ? "border-rose-600 bg-rose-50/70 text-rose-950 ring-2 ring-rose-200"
-                              : "border-rose-100 bg-white text-rose-950/80 hover:border-rose-200"
-                          }`}
-                          key={frame.id}
-                          onClick={() => updateTheme("frameId", frame.id)}
-                          type="button"
-                        >
-                          {frame.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-sm font-semibold text-rose-950">
-                    Hiệu ứng động nhẹ
-                  </h2>
-                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                    {effectOptions.map((effect) => {
-                      const selected = config.theme.effectId === effect.id;
-                      return (
-                        <button
-                          className={`min-h-11 rounded-2xl border px-3 py-2 text-xs font-semibold transition ${
-                            selected
-                              ? "border-rose-600 bg-rose-50/70 text-rose-950 ring-2 ring-rose-200"
-                              : "border-rose-100 bg-white text-rose-950/80 hover:border-rose-200"
-                          }`}
-                          key={effect.id}
-                          onClick={() => updateTheme("effectId", effect.id)}
-                          type="button"
-                        >
-                          {effect.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {activeTab === "sections" ? (
-              <div className="mt-6 space-y-6">
-                <div className="rounded-2xl border border-rose-100 bg-rose-50/40 p-4">
-                  <h2 className="text-sm font-semibold text-rose-950">
-                    Hình ảnh trên thiệp
-                  </h2>
-                  <p className="mt-1 text-xs leading-5 text-rose-950/65">
-                    Chọn ảnh từ máy hoặc điện thoại. Ảnh được tự động thu gọn
-                    trên trình duyệt trước khi lưu lên Supabase Storage.
-                  </p>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <label className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-rose-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-800">
-                      <span>
-                        {isCompressing
-                          ? "Đang tối ưu ảnh..."
-                          : config.content.imageDataUrl
-                            ? "Đổi ảnh khác"
-                            : "Tải ảnh từ máy"}
-                      </span>
-                      <input
-                        accept="image/*"
-                        className="sr-only"
-                        disabled={isCompressing}
-                        onChange={handleImageUpload}
-                        type="file"
-                      />
-                    </label>
-
-                    {config.content.imageDataUrl ? (
-                      <button
-                        className="inline-flex min-h-10 items-center justify-center rounded-full border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-900 transition-colors hover:bg-rose-50"
-                        onClick={handleRemoveImage}
-                        type="button"
-                      >
-                        Xóa ảnh
-                      </button>
-                    ) : null}
-
-                    {config.templateId === "ngay-dau-tien" ? (
-                      <div className="mt-5 border-t border-rose-100 pt-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <h3 className="text-sm font-semibold text-rose-950">
-                              Album ảnh kỷ niệm
-                            </h3>
-                            <p className="mt-1 text-xs leading-5 text-rose-950/65">
-                              Thêm tối đa {MAX_GALLERY_IMAGES} ảnh cho khách xem
-                              khi lướt thiệp.
-                            </p>
-                          </div>
-                          <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-800">
-                            {config.content.galleryImages?.length ?? 0}/
-                            {MAX_GALLERY_IMAGES}
-                          </span>
-                        </div>
-                        <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-900 transition-colors hover:bg-rose-50">
-                          <span>
-                            {isCompressing ? "Đang tối ưu ảnh..." : "Thêm ảnh vào album"}
-                          </span>
-                          <input
-                            accept="image/*"
-                            className="sr-only"
-                            disabled={
-                              isCompressing ||
-                              (config.content.galleryImages?.length ?? 0) >=
-                                MAX_GALLERY_IMAGES
-                            }
-                            multiple
-                            onChange={handleGalleryUpload}
-                            type="file"
-                          />
-                        </label>
-                        {(config.content.galleryImages?.length ?? 0) > 0 ? (
-                          <div className="mt-3 grid grid-cols-3 gap-2">
-                            {config.content.galleryImages.map((image, index) => (
-                              <div
-                                className="relative aspect-square overflow-hidden rounded-xl border border-rose-100 bg-white"
-                                key={`${image.storagePath ?? image.src}-${index}`}
-                              >
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                  alt={`Ảnh album ${index + 1}`}
-                                  className="size-full object-cover"
-                                  src={image.src}
-                                />
-                                <button
-                                  aria-label={`Xóa ảnh album ${index + 1}`}
-                                  className="absolute right-1 top-1 flex size-7 items-center justify-center rounded-full bg-white/95 text-sm font-bold text-rose-800 shadow"
-                                  onClick={() => handleRemoveGalleryImage(index)}
-                                  type="button"
-                                >
-                                  ×
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  {imageStatus ? (
-                    <p className="mt-2.5 text-xs font-medium text-rose-800">
-                      {imageStatus}
-                    </p>
-                  ) : null}
-                  {imageError ? (
-                    <p className="mt-2.5 text-xs font-medium text-red-700">
-                      {imageError}
-                    </p>
-                  ) : null}
-
-                  {config.content.imageDataUrl ? (
-                    <div className="mt-3 overflow-hidden rounded-2xl border border-rose-200 bg-white">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        alt="Ảnh đã chọn"
-                        className="h-36 w-full object-cover"
-                        src={config.content.imageDataUrl}
-                      />
-                    </div>
-                  ) : null}
-                </div>
-
-                <div>
-                  <h2 className="text-sm font-semibold text-rose-950">
-                    Bật / tắt các phần trên thiệp
-                  </h2>
-                  <p className="mt-1 text-xs text-rose-950/65">
-                    Ẩn những thành phần bạn không muốn hiển thị trên thiệp.
-                  </p>
-                  <div className="mt-3 space-y-2.5">
-                    <SectionToggle
-                      checked={config.sections.showAge}
-                      description="Hiển thị dòng tuổi mới hoặc dịp kỷ niệm."
-                      label="Tuổi mới / Dịp kỷ niệm"
-                      onToggle={() => toggleSection("showAge")}
-                    />
-                    <SectionToggle
-                      checked={config.sections.showImage}
-                      description="Hiển thị khung ảnh nhân vật chính hoặc gia đình."
-                      label="Khung hình ảnh"
-                      onToggle={() => toggleSection("showImage")}
-                    />
-                    <SectionToggle
-                      checked={config.sections.showVenueMap}
-                      description="Nút mở nhanh Google Maps khi bạn nhập đường dẫn."
-                      label="Chỉ đường Google Maps"
-                      onToggle={() => toggleSection("showVenueMap")}
-                    />
-                    <SectionToggle
-                      checked={config.sections.showMessage}
-                      description="Đoạn lời nhắn mời tiệc gửi đến khách."
-                      label="Lời nhắn mời tiệc"
-                      onToggle={() => toggleSection("showMessage")}
-                    />
-                    <SectionToggle
-                      checked={config.sections.showRsvp}
-                      description="Cho phép khách điền tên, có/không tham dự và số người đi cùng."
-                      label="Khung xác nhận tham dự (RSVP)"
-                      onToggle={() => toggleSection("showRsvp")}
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            <div className="mt-7 space-y-3 border-t border-rose-100 pt-5">
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                <button
-                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-rose-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-800 disabled:opacity-60"
-                  disabled={isSaving}
-                  onClick={() => handleSaveToAccount("published")}
-                  type="button"
-                >
-                  {isSaving
-                    ? "Đang lưu..."
-                    : savedRecord
-                      ? "Cập nhật & Bật link"
-                      : "Lưu & Tạo link chia sẻ"}
-                </button>
-                <button
-                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-rose-200 bg-white px-5 py-3 text-sm font-semibold text-rose-900 transition-colors hover:bg-rose-50 disabled:opacity-60"
-                  disabled={isSaving}
-                  onClick={() => handleSaveToAccount("draft")}
-                  type="button"
-                >
-                  Lưu bản nháp
-                </button>
-              </div>
-
-              {saveError ? (
-                <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs leading-5 text-rose-900">
-                  {saveError}
-                </p>
-              ) : null}
-
-              {saveState === "need-supabase" ? (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">
-                  <p className="font-semibold">
-                    Chưa có cấu hình Supabase (.env.local)
-                  </p>
-                  <p className="mt-1">
-                    Bản thiết kế vẫn đang được giữ tạm trong trình duyệt. Sau
-                    khi tạo file <code>.env.local</code> và chạy{" "}
-                    <code>supabase/schema.sql</code>, bạn bấm nút này là lưu
-                    trực tiếp lên cơ sở dữ liệu.
-                  </p>
-                </div>
-              ) : null}
-
-              {saveState === "need-auth" ? (
-                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs leading-5 text-rose-950">
-                  <p>
-                    Bản thiết kế đang được giữ tạm trên trình duyệt. Hãy đăng
-                    nhập bằng Google hoặc Email để lưu thiệp vào tài khoản và
-                    tạo đường link chia sẻ.
-                  </p>
-                  <Link
-                    className="mt-2 inline-flex font-semibold text-rose-700 underline underline-offset-2 hover:text-rose-900"
-                    href={`/dang-nhap?redirect=${encodeURIComponent(
-                      redirectTarget,
-                    )}`}
-                  >
-                    Đi tới trang đăng nhập &rarr;
-                  </Link>
-                </div>
-              ) : null}
-
-              {saveState === "saved" && savedRecord ? (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-xs leading-5 text-emerald-950">
-                  <p className="font-semibold">
-                    {savedRecord.status === "published"
-                      ? "Đã lưu thiệp và bật link chia sẻ!"
-                      : "Đã lưu thiệp dưới dạng bản nháp."}
-                  </p>
-                  <p className="mt-1 break-all text-emerald-900">
-                    Đường dẫn chia sẻ:{" "}
-                    <code>/thiep/{savedRecord.slug}</code>
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <button
-                      className="rounded-full bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
-                      onClick={handleCopyShareLink}
-                      type="button"
-                    >
-                      {copiedSlug ? "Đã sao chép link" : "Sao chép link"}
-                    </button>
-                    <Link
-                      className="rounded-full border border-emerald-300 bg-white px-4 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
-                      href={`/thiep/${savedRecord.slug}`}
-                      target="_blank"
-                    >
-                      Mở xem thiệp
-                    </Link>
-                    <Link
-                      className="rounded-full border border-emerald-300 bg-white px-4 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
-                      href="/thiep-cua-toi"
-                    >
-                      Quản lý trong Thiệp của tôi
-                    </Link>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
+      {particleGateTargetStatus ? (
         <div
-          className={`lg:sticky lg:top-24 ${
-            mobileView === "preview" ? "block" : "hidden lg:block"
-          }`}
+          aria-labelledby="particle-upgrade-title"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-sage-950/50 p-4 backdrop-blur-[2px]"
+          role="dialog"
         >
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-rose-950">
-              Bản xem trước trực tiếp
+          <div className="w-full max-w-md rounded-3xl border border-sage-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
+                ★ Tính năng gói Basic / Pro
+              </span>
+              <button
+                aria-label="Đóng hộp thoại"
+                className="inline-flex size-8 items-center justify-center rounded-full text-sage-700 hover:bg-sage-100"
+                onClick={() => setParticleGateTargetStatus(null)}
+                type="button"
+              >
+                ✕
+              </button>
+            </div>
+
+            <h2
+              className="mt-3 text-lg font-bold text-sage-950"
+              id="particle-upgrade-title"
+            >
+              Thiệp đang có Hiệu ứng hạt
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-sage-950/75">
+              Mẫu thiệp bạn chọn có lớp <strong>Hiệu ứng hạt</strong> (sao rơi,
+              tuyết rơi, pháo hoa...). Tài khoản{" "}
+              <strong>Gói Free</strong> không được xuất bản hoặc lưu thiệp có
+              hiệu ứng hạt.
             </p>
-            <span className="text-xs text-rose-950/60">
-              Thử nhập RSVP ngay bên dưới
-            </span>
+            <p className="mt-2 text-xs leading-5 text-sage-950/65">
+              Hãy nâng cấp lên gói <strong>Basic (49.000 ₫)</strong> hoặc{" "}
+              <strong>Pro (99.000 ₫)</strong> để giữ trọn hiệu ứng, hoặc chọn
+              gỡ hiệu ứng hạt để tiếp tục lưu bản miễn phí.
+            </p>
+
+            <div className="mt-5 flex flex-col gap-2.5">
+              <button
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full bg-peach-500 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-peach-600"
+                onClick={() => {
+                  persistDraft(config);
+                  setParticleGateTargetStatus(null);
+                  router.push("/bang-gia");
+                }}
+                type="button"
+              >
+                Nâng cấp gói (49k / 99k) để giữ hiệu ứng &rarr;
+              </button>
+
+              <button
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full border border-sage-300 bg-sage-50 px-5 py-2.5 text-sm font-semibold text-sage-900 transition hover:bg-sage-100"
+                onClick={() => {
+                  void handleConfirmStripParticlesAndSave();
+                }}
+                type="button"
+              >
+                Không nâng cấp, tự động gỡ hiệu ứng hạt &amp; lưu
+              </button>
+
+              <button
+                className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center rounded-full text-xs font-medium text-sage-700 transition hover:bg-sage-50"
+                onClick={() => setParticleGateTargetStatus(null)}
+                type="button"
+              >
+                Quay lại chỉnh sửa
+              </button>
+            </div>
           </div>
-          <InvitationPreview
-            cardTitle={templateLabel}
-            config={config}
-            interactiveRsvp
-          />
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }

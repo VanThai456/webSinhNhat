@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" width="420" height="220">
+  <defs>
+
+  </defs>
+
+  <!-- Gọng kính trái & phải -->
+  <rect x="45" y="75" width="135" height="85" rx="22" fill="#2B2D42" stroke="#FF4D6D" stroke-width="7"/>
+  <rect x="240" y="75" width="135" height="85" rx="22" fill="#2B2D42" stroke="#4CC9F0" stroke-width="7"/>
+  <!-- Cầu nối giữa -->
+  <path d="M180,105 Q210,92 240,105" stroke="#FFD166" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <!-- Trang trí bánh kem & nến trên gọng -->
+  <rect x="85" y="38" width="55" height="34" rx="6" fill="#FF8FA3"/>
+  <rect x="109" y="18" width="7" height="20" fill="#FFD166"/>
+  <circle cx="112.5" cy="12" r="6" fill="#FF9E00"/>
+  <!-- Trang trí ngôi sao bên phải -->
+  <polygon points="308,22 316,42 338,44 321,58 326,78 308,67 290,78 295,58 278,44 300,42" fill="#FFD166"/>
+  <!-- Chữ trên tròng kính -->
+  <text x="112" y="126" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#FFD166">HAPPY</text>
+  <text x="307" y="126" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#4CC9F0">B-DAY</text>
+
+</svg>

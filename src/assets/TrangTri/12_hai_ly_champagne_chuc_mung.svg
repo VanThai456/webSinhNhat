@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380" width="380" height="380">
+  <defs>
+
+    <linearGradient id="champLiquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF3B0"/>
+      <stop offset="100%" stop-color="#FFB703"/>
+    </linearGradient>
+
+  </defs>
+
+  <!-- Ly trái nghiêng phải -->
+  <g transform="translate(145, 210) rotate(14)">
+    <path d="M-24,-110 L24,-110 L18,-25 C16,-5 -16,-5 -18,-25 Z" fill="#E0FBFC" opacity="0.6" stroke="#98C1D9" stroke-width="2.5"/>
+    <path d="M-21,-70 L21,-70 L17,-25 C15,-7 -15,-7 -17,-25 Z" fill="url(#champLiquid)"/>
+    <line x1="0" y1="-10" x2="0" y2="85" stroke="#98C1D9" stroke-width="4"/>
+    <ellipse cx="0" cy="87" rx="26" ry="7" fill="#E0FBFC" stroke="#98C1D9" stroke-width="2"/>
+  </g>
+  <!-- Ly phải nghiêng trái -->
+  <g transform="translate(235, 210) rotate(-14)">
+    <path d="M-24,-110 L24,-110 L18,-25 C16,-5 -16,-5 -18,-25 Z" fill="#E0FBFC" opacity="0.6" stroke="#98C1D9" stroke-width="2.5"/>
+    <path d="M-21,-70 L21,-70 L17,-25 C15,-7 -15,-7 -17,-25 Z" fill="url(#champLiquid)"/>
+    <line x1="0" y1="-10" x2="0" y2="85" stroke="#98C1D9" stroke-width="4"/>
+    <ellipse cx="0" cy="87" rx="26" ry="7" fill="#E0FBFC" stroke="#98C1D9" stroke-width="2"/>
+  </g>
+  <!-- Tia lấp lánh chỗ chạm ly -->
+  <g stroke="#FFB703" stroke-width="3.5" stroke-linecap="round">
+    <line x1="190" y1="68" x2="190" y2="48"/>
+    <line x1="172" y1="76" x2="158" y2="62"/>
+    <line x1="208" y1="76" x2="222" y2="62"/>
+  </g>
+  <circle cx="190" cy="95" r="4" fill="#FFD166"/>
+
+</svg>

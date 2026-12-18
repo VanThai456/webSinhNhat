@@ -1,7 +1,13 @@
+import { isCanvasBlock, type InvitationBlock } from "./invitation-config";
 import type {
   InvitationConfig,
   InvitationGalleryImage,
 } from "./invitation-config";
+import {
+  countUploadedImagesInConfig,
+  getPlanLimits,
+  hasParticleLayersInConfig,
+} from "./plans";
 import { createSupabaseBrowserClient } from "./supabase/client";
 
 export type InvitationStatus = "draft" | "published" | "disabled";
@@ -10,6 +16,7 @@ export type SavedInvitation = {
   category_slug: string;
   config: InvitationConfig;
   created_at: string;
+  expires_at: string;
   id: string;
   gallery_image_paths: string[];
   image_path: string | null;
@@ -55,258 +62,226 @@ export function generateInvitationSlug(title: string): string {
   return `${prefix}-${randomSuffix(6)}`;
 }
 
-async function syncInvitationImage({
-  imageDataUrl,
-  previousImagePath,
-  userId,
-}: {
-  imageDataUrl: string;
-  previousImagePath: string | null;
-  userId: string;
-}): Promise<{ imagePath: string | null; imageUrl: string }> {
-  const supabase = createSupabaseBrowserClient();
-  if (!supabase) {
-    throw new Error("Chưa cấu hình Supabase.");
-  }
-
-  if (!imageDataUrl) {
-    if (previousImagePath) {
-      await supabase.storage.from(STORAGE_BUCKET).remove([previousImagePath]);
-    }
-    return { imagePath: null, imageUrl: "" };
-  }
-
-  if (!imageDataUrl.startsWith("data:image/")) {
-    return { imagePath: previousImagePath, imageUrl: imageDataUrl };
-  }
-
-  const response = await fetch(imageDataUrl);
-  const blob = await response.blob();
-  const ext = blob.type.includes("webp")
-    ? "webp"
-    : blob.type.includes("png")
-      ? "png"
-      : "jpg";
-  const newPath = `${userId}/${crypto.randomUUID()}.${ext}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from(STORAGE_BUCKET)
-    .upload(newPath, blob, {
-      contentType: blob.type || "image/webp",
-      upsert: false,
-    });
-
-  if (uploadError) {
-    throw new Error(`Không thể tải ảnh lên Storage: ${uploadError.message}`);
-  }
-
-  if (previousImagePath && previousImagePath !== newPath) {
-    await supabase.storage.from(STORAGE_BUCKET).remove([previousImagePath]);
-  }
-
-  const { data: publicUrlData } = supabase.storage
-    .from(STORAGE_BUCKET)
-    .getPublicUrl(newPath);
-
-  return {
-    imagePath: newPath,
-    imageUrl: publicUrlData.publicUrl,
-  };
-}
-
 async function uploadImageDataUrl(
   dataUrl: string,
   userId: string,
 ): Promise<InvitationGalleryImage> {
   const supabase = createSupabaseBrowserClient();
-  if (!supabase) {
-    throw new Error("Chưa cấu hình Supabase.");
-  }
+  if (!supabase) throw new Error("Chưa cấu hình Supabase.");
 
   const response = await fetch(dataUrl);
-  if (!response.ok) {
-    throw new Error("Không thể đọc ảnh đã tối ưu để tải lên.");
-  }
+  if (!response.ok) throw new Error("Không thể đọc ảnh để tải lên.");
 
   const blob = await response.blob();
-  const ext = blob.type.includes("webp")
-    ? "webp"
-    : blob.type.includes("png")
-      ? "png"
-      : "jpg";
-  const storagePath = `${userId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage
-    .from(STORAGE_BUCKET)
-    .upload(storagePath, blob, {
-      contentType: blob.type || "image/webp",
-      upsert: false,
-    });
+  const extensions: Record<string, string> = {
+    "image/webp": "webp",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+  };
+  const extension = extensions[blob.type];
+  if (!extension) throw new Error("Ảnh phải có định dạng JPG, PNG hoặc WebP.");
 
-  if (error) {
-    throw new Error(`Không thể tải ảnh album lên Storage: ${error.message}`);
-  }
+  const storagePath = userId + "/" + crypto.randomUUID() + "." + extension;
+  const bucket = supabase.storage.from(STORAGE_BUCKET);
+  const { error } = await bucket.upload(storagePath, blob, {
+    contentType: blob.type,
+    upsert: false,
+  });
+  if (error) throw new Error("Không thể tải ảnh lên Storage: " + error.message);
 
-  const { data } = supabase.storage
-    .from(STORAGE_BUCKET)
-    .getPublicUrl(storagePath);
-
-  return { src: data.publicUrl, storagePath };
+  return { src: bucket.getPublicUrl(storagePath).data.publicUrl, storagePath };
 }
 
 async function removeStoredImages(paths: string[]) {
-  if (paths.length === 0) {
-    return;
-  }
-
+  if (paths.length === 0) return;
   const supabase = createSupabaseBrowserClient();
-  if (!supabase) {
-    throw new Error("Chưa cấu hình Supabase.");
-  }
-
-  const { error } = await supabase.storage.from(STORAGE_BUCKET).remove(paths);
-  if (error) {
-    throw new Error(`Không thể xóa ảnh cũ khỏi Storage: ${error.message}`);
-  }
-}
-
-async function syncInvitationGallery({
-  galleryImages,
-  previousPaths,
-  userId,
-}: {
-  galleryImages: InvitationGalleryImage[];
-  previousPaths: string[];
-  userId: string;
-}): Promise<{ images: InvitationGalleryImage[]; paths: string[] }> {
-  const images: InvitationGalleryImage[] = [];
-  const uploadedPaths: string[] = [];
-
   try {
-    for (const image of galleryImages) {
-      if (image.src.startsWith("data:image/")) {
-        const uploaded = await uploadImageDataUrl(image.src, userId);
-        images.push(uploaded);
-        if (uploaded.storagePath) {
-          uploadedPaths.push(uploaded.storagePath);
-        }
-      } else {
-        images.push(image);
-      }
-    }
-
-    const paths = images.flatMap((image) =>
-      image.storagePath ? [image.storagePath] : [],
-    );
-    const retainedPaths = new Set(paths);
-    await removeStoredImages(
-      previousPaths.filter((path) => !retainedPaths.has(path)),
-    );
-
-    return { images, paths };
+    const result = await supabase?.storage.from(STORAGE_BUCKET).remove([...new Set(paths)]);
+    if (result?.error) console.warn("Không thể dọn ảnh thiệp khỏi Storage.", result.error);
   } catch (error) {
-    await removeStoredImages(uploadedPaths);
-    throw error;
+    console.warn("Không thể dọn ảnh thiệp khỏi Storage.", error);
   }
 }
 
 export async function saveInvitation({
   config,
   existingId,
-  existingGalleryPaths = [],
-  existingImagePath = null,
+  expectedUpdatedAt,
   status = "published",
 }: {
   config: InvitationConfig;
   existingId?: string;
-  existingGalleryPaths?: string[];
-  existingImagePath?: string | null;
+  expectedUpdatedAt?: string;
   status?: InvitationStatus;
 }): Promise<SavedInvitation> {
   const supabase = createSupabaseBrowserClient();
-  if (!supabase) {
-    throw new Error("Chưa cấu hình kết nối Supabase (.env.local).");
-  }
+  if (!supabase) throw new Error("Chưa cấu hình kết nối Supabase (.env.local).");
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("Bạn cần đăng nhập để lưu thiệp.");
+  const userId = user.id;
 
-  if (authError || !user) {
-    throw new Error("Bạn cần đăng nhập để lưu thiệp.");
-  }
-
-  const { imagePath, imageUrl } = await syncInvitationImage({
-    imageDataUrl: config.content.imageDataUrl,
-    previousImagePath: existingImagePath,
-    userId: user.id,
-  });
-  const gallery = await syncInvitationGallery({
-    galleryImages: config.content.galleryImages ?? [],
-    previousPaths: existingGalleryPaths,
-    userId: user.id,
-  });
-
-  const cleanConfig: InvitationConfig = {
-    ...config,
-    content: {
-      ...config.content,
-      galleryImages: gallery.images,
-      imageDataUrl: imageUrl,
-    },
-  };
-
-  const displayTitle =
-    cleanConfig.content.name.trim() ||
-    cleanConfig.content.headline.trim() ||
-    "Thiệp mời sinh nhật";
-
-  if (existingId) {
-    const { data, error } = await supabase
-      .from("invitations")
-      .update({
-        category_slug: cleanConfig.categorySlug,
-        config: cleanConfig,
-        gallery_image_paths: gallery.paths,
-        image_path: imagePath,
-        status,
-        template_id: cleanConfig.templateId,
-        title: displayTitle,
-      })
-      .eq("id", existingId)
-      .eq("user_id", user.id)
-      .select("*")
-      .single();
-
-    if (error || !data) {
-      throw new Error(error?.message || "Không thể cập nhật thiệp.");
+  // Dọn các thiệp hết hạn trước khi kiểm tra hạn mức gói
+  if (typeof window !== "undefined") {
+    try {
+      await fetch("/api/invitations/cleanup", { method: "POST" });
+    } catch {
+      // Bỏ qua lỗi mạng khi dọn thiệp hết hạn
     }
-
-    return data as SavedInvitation;
   }
 
-  const slug = generateInvitationSlug(displayTitle);
-  const { data, error } = await supabase
-    .from("invitations")
-    .insert({
-      category_slug: cleanConfig.categorySlug,
-      config: cleanConfig,
-      gallery_image_paths: gallery.paths,
-      image_path: imagePath,
-      slug,
-      status,
-      template_id: cleanConfig.templateId,
-      title: displayTitle,
-      user_id: user.id,
-    })
-    .select("*")
-    .single();
+  const { data: profileData } = await supabase
+    .from("profiles")
+    .select("plan_tier")
+    .eq("id", userId)
+    .maybeSingle();
+  const planLimits = getPlanLimits(
+    (profileData as { plan_tier?: string } | null)?.plan_tier,
+  );
 
-  if (error || !data) {
-    throw new Error(error?.message || "Không thể lưu thiệp mới.");
+  if (!existingId && !planLimits.canUseCustomTemplate && config.templateId === "tu-tao") {
+    throw new Error("Chỉ gói Basic và Pro mới được tự tạo thiệp từ đầu.");
   }
 
-  return data as SavedInvitation;
+  if (!planLimits.canUseEffects && hasParticleLayersInConfig(config)) {
+    throw new Error(
+      "Gói Free không hỗ trợ lưu hoặc xuất bản thiệp có hiệu ứng hạt. Vui lòng nâng cấp gói Basic / Pro hoặc gỡ hiệu ứng hạt.",
+    );
+  }
+
+  const uploadedImageCount = countUploadedImagesInConfig(config);
+  if (uploadedImageCount > planLimits.maxImagesPerInvitation) {
+    throw new Error(
+      `Gói ${planLimits.name} cho phép tối đa ${planLimits.maxImagesPerInvitation} ảnh tải lên trên mỗi thiệp (hiện có ${uploadedImageCount} ảnh).`,
+    );
+  }
+
+  if (!existingId) {
+    const { count } = await supabase
+      .from("invitations")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gt("expires_at", new Date().toISOString());
+
+    if ((count ?? 0) >= planLimits.maxInvitations) {
+      throw new Error(
+        `Gói ${planLimits.name} chỉ được tạo tối đa ${planLimits.maxInvitations} thiệp. Hãy xóa bớt thiệp cũ hoặc nâng cấp gói.`,
+      );
+    }
+  }
+
+  let previous: Pick<SavedInvitation, "image_path" | "gallery_image_paths" | "updated_at"> | null = null;
+  if (existingId) {
+    const { data, error } = await supabase.from("invitations")
+      .select("image_path,gallery_image_paths,updated_at")
+      .eq("id", existingId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error || !data) throw new Error(error?.message || "Không tìm thấy thiệp để cập nhật.");
+    if (expectedUpdatedAt && data.updated_at !== expectedUpdatedAt) {
+      throw new Error("Thiệp đã thay đổi ở nơi khác. Hãy tải lại trước khi lưu.");
+    }
+    previous = data;
+  }
+
+  const uploadedPaths: string[] = [];
+  const persistedPaths = new Set<string>();
+  const uploadedBySource = new Map<string, InvitationGalleryImage>();
+
+  async function prepareImage(image: InvitationGalleryImage) {
+    let prepared = image;
+    if (image.src.startsWith("data:image/")) {
+      const existing = uploadedBySource.get(image.src);
+      prepared = existing ?? await uploadImageDataUrl(image.src, userId);
+      if (!existing && prepared.storagePath) uploadedPaths.push(prepared.storagePath);
+      uploadedBySource.set(image.src, prepared);
+    }
+    if (prepared.storagePath) persistedPaths.add(prepared.storagePath);
+    return prepared;
+  }
+
+  let cleanConfig: InvitationConfig;
+  let imagePath: string | null;
+  try {
+    const cover = await prepareImage({
+      src: config.content.imageDataUrl,
+      storagePath: config.content.imageDataUrl ? previous?.image_path ?? undefined : undefined,
+    });
+    imagePath = cover.storagePath ?? null;
+    const gallery: InvitationGalleryImage[] = [];
+    for (const image of config.content.galleryImages ?? []) gallery.push(await prepareImage(image));
+
+    let layered = config.layered;
+    if (layered?.version === 1) {
+      const blocks: InvitationBlock[] = [];
+      for (const block of layered.blocks) {
+        if (!isCanvasBlock(block)) {
+          blocks.push(block);
+          continue;
+        }
+        const layers: typeof block.layers = [];
+        for (const layer of block.layers) {
+          layers.push(layer.kind === "image" ? { ...layer, image: await prepareImage(layer.image) } : layer);
+        }
+        const backgroundImage = block.backgroundImage?.src
+          ? await prepareImage(block.backgroundImage)
+          : undefined;
+        blocks.push({ ...block, backgroundImage, layers });
+      }
+      layered = { ...layered, blocks };
+    }
+    cleanConfig = {
+      ...config,
+      layered,
+      content: { ...config.content, galleryImages: gallery, imageDataUrl: cover.src },
+    };
+  } catch (error) {
+    await removeStoredImages(uploadedPaths);
+    throw error;
+  }
+
+  const title = cleanConfig.content.name.trim() || cleanConfig.content.headline.trim() || "Thiệp mời sinh nhật";
+  const values = {
+    category_slug: cleanConfig.categorySlug,
+    config: cleanConfig,
+    gallery_image_paths: [...persistedPaths].filter((path) => path !== imagePath),
+    image_path: imagePath,
+    status,
+    template_id: cleanConfig.templateId,
+    title,
+  };
+  const result = existingId && previous
+    ? await supabase.from("invitations").update(values)
+        .eq("id", existingId)
+        .eq("user_id", userId)
+        .eq("updated_at", previous.updated_at)
+        .select("*").maybeSingle()
+    : await supabase.from("invitations").insert({
+        ...values, slug: generateInvitationSlug(title), user_id: userId,
+      }).select("*").single();
+
+  if (result.error || !result.data) {
+    // A transport failure can arrive after the database commits. Keep uploaded
+    // images in that case so a saved invitation never points to deleted files.
+    if (!result.error || result.status === 400 || result.status === 409 || result.status === 403) {
+      await removeStoredImages(uploadedPaths);
+    }
+    const rawMsg = result.error?.message || "";
+    if (rawMsg.includes("CUSTOM_TEMPLATE_FORBIDDEN")) {
+      throw new Error("Chỉ gói Basic và Pro mới được tự tạo thiệp từ đầu.");
+    }
+    if (rawMsg.includes("INVITATION_LIMIT_REACHED")) {
+      throw new Error(
+        `Gói ${planLimits.name} đã đạt giới hạn tối đa ${planLimits.maxInvitations} thiệp. Hãy xóa bớt thiệp cũ hoặc nâng cấp gói.`,
+      );
+    }
+    throw new Error(rawMsg || "Thiệp đã thay đổi ở nơi khác. Hãy tải lại trước khi lưu.");
+  }
+
+  const oldPaths = [...(previous?.gallery_image_paths ?? []), previous?.image_path]
+    .filter((path): path is string => Boolean(path) && !persistedPaths.has(path ?? ""));
+  await removeStoredImages(oldPaths);
+  return result.data as SavedInvitation;
 }
 
 export async function fetchMyInvitations(): Promise<SavedInvitation[]> {
@@ -322,10 +297,19 @@ export async function fetchMyInvitations(): Promise<SavedInvitation[]> {
     return [];
   }
 
+  if (typeof window !== "undefined") {
+    try {
+      await fetch("/api/invitations/cleanup", { method: "POST" });
+    } catch {
+      // Bỏ qua lỗi mạng khi dọn thiệp hết hạn
+    }
+  }
+
   const { data, error } = await supabase
     .from("invitations")
     .select("*")
     .eq("user_id", user.id)
+    .gt("expires_at", new Date().toISOString())
     .order("updated_at", { ascending: false });
 
   if (error) {
@@ -389,36 +373,17 @@ export async function updateInvitationStatus(
 
 export async function deleteInvitation(
   id: string,
-  imagePath: string | null,
-  galleryImagePaths: string[] = [],
 ): Promise<void> {
   const supabase = createSupabaseBrowserClient();
   if (!supabase) {
     throw new Error("Chưa cấu hình Supabase.");
   }
 
-  if (imagePath) {
-    const { error: imageError } = await supabase.storage
-      .from(STORAGE_BUCKET)
-      .remove([imagePath]);
-    if (imageError) {
-      throw new Error(`Không thể xóa ảnh thiệp: ${imageError.message}`);
-    }
-  }
-
-  if (galleryImagePaths.length > 0) {
-    const { error: galleryError } = await supabase.storage
-      .from(STORAGE_BUCKET)
-      .remove(galleryImagePaths);
-    if (galleryError) {
-      throw new Error(`Không thể xóa ảnh album: ${galleryError.message}`);
-    }
-  }
-
-  const { error } = await supabase.from("invitations").delete().eq("id", id);
-  if (error) {
-    throw new Error(error.message);
-  }
+  const { data, error } = await supabase.from("invitations").delete()
+    .eq("id", id).select("image_path,gallery_image_paths").maybeSingle();
+  if (error || !data) throw new Error(error?.message || "Không tìm thấy thiệp để xóa.");
+  const paths: string[] = data.gallery_image_paths ?? [];
+  await removeStoredImages(data.image_path ? [...paths, data.image_path] : paths);
 }
 
 export async function fetchInvitationRsvps(
@@ -492,8 +457,19 @@ export async function submitPublicRsvp({
   });
 
   if (error) {
+    const rawMsg = error.message || "";
+    if (rawMsg.includes("RSVP_LIMIT_REACHED")) {
+      throw new Error(
+        "Thiệp mời này đã đạt giới hạn lượt phản hồi tối đa theo gói hiện tại.",
+      );
+    }
+    if (rawMsg.includes("INVITATION_CLOSED_OR_EXPIRED")) {
+      throw new Error(
+        "Thiệp mời đã hết hạn lưu trữ hoặc đang tạm đóng, không thể gửi phản hồi.",
+      );
+    }
     throw new Error(
-      "Không thể gửi xác nhận lúc này. Có thể thiệp mời đã tạm đóng hoặc tắt RSVP.",
+      "Không thể gửi phản hồi lúc này. Có thể thiệp mời đã tạm đóng, hết hạn hoặc tắt mục phản hồi.",
     );
   }
 }

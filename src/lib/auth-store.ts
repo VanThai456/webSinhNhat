@@ -1,6 +1,7 @@
 "use client";
 
 import type { User } from "@supabase/supabase-js";
+import { normalizePlanTier, type PlanTier } from "./plans";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { isSupabaseConfigured } from "./supabase/config";
 
@@ -8,10 +9,15 @@ export type AuthUser = {
   avatarUrl?: string;
   email: string;
   id: string;
+  isUpgraded?: boolean;
   name: string;
+  planTier?: PlanTier;
 };
 
-export function mapSupabaseUser(user: User): AuthUser {
+export function mapSupabaseUser(
+  user: User,
+  profile?: { is_upgraded?: boolean; plan_tier?: string } | null,
+): AuthUser {
   const metadata = user.user_metadata ?? {};
   const rawName =
     typeof metadata.full_name === "string"
@@ -28,11 +34,15 @@ export function mapSupabaseUser(user: User): AuthUser {
         ? metadata.picture
         : undefined;
 
+  const planTier = normalizePlanTier(profile?.plan_tier);
+
   return {
     avatarUrl,
     email,
     id: user.id,
+    isUpgraded: planTier !== "free" || Boolean(profile?.is_upgraded),
     name: rawName.trim() || fallbackName,
+    planTier,
   };
 }
 

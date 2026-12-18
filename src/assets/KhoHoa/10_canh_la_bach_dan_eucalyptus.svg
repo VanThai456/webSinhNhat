@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 420" width="250" height="420">
+  <path d="M125,40 Q115,210 130,395" stroke="#52796F" stroke-width="5" stroke-linecap="round" fill="none" />
+  <ellipse cx="125" cy="40" rx="10" ry="13" fill="#84A98C" />
+  <ellipse cx="102" cy="75" rx="15" ry="11" transform="rotate(-25 102 75)" fill="#84A98C" />
+  <ellipse cx="145" cy="85" rx="15" ry="11" transform="rotate(25 145 85)" fill="#52796F" />
+  <ellipse cx="96" cy="125" rx="18" ry="13" transform="rotate(-30 96 125)" fill="#52796F" />
+  <ellipse cx="148" cy="138" rx="18" ry="13" transform="rotate(30 148 138)" fill="#84A98C" />
+  <ellipse cx="94" cy="180" rx="20" ry="15" transform="rotate(-25 94 180)" fill="#84A98C" />
+  <ellipse cx="152" cy="195" rx="20" ry="15" transform="rotate(25 152 195)" fill="#52796F" />
+  <ellipse cx="98" cy="240" rx="21" ry="16" transform="rotate(-20 98 240)" fill="#52796F" />
+  <ellipse cx="155" cy="255" rx="21" ry="16" transform="rotate(20 155 255)" fill="#84A98C" />
+  <ellipse cx="104" cy="300" rx="19" ry="14" transform="rotate(-15 104 300)" fill="#84A98C" />
+  <ellipse cx="154" cy="315" rx="19" ry="14" transform="rotate(15 154 315)" fill="#52796F" />
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" width="300" height="360">
+  <defs>
+
+    <linearGradient id="hatGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4CC9F0"/>
+      <stop offset="100%" stop-color="#4361EE"/>
+    </linearGradient>
+
+  </defs>
+
+  <!-- Thân mũ chóp -->
+  <polygon points="150,55 65,295 235,295" fill="url(#hatGrad)"/>
+  <!-- Sọc chéo trang trí -->
+  <path d="M126,122 L182,145 L192,174 L116,148 Z" fill="#FFD166"/>
+  <path d="M98,200 L212,235 L222,264 L88,228 Z" fill="#FF758F"/>
+  <!-- Chấm bi trắng -->
+  <circle cx="145" cy="100" r="5" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="132" cy="180" r="6" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="168" cy="195" r="5" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="120" cy="260" r="6" fill="#FFFFFF" opacity="0.8"/>
+  <!-- Viền bèo nhún chân mũ -->
+  <circle cx="72" cy="295" r="14" fill="#FFCCD5"/>
+  <circle cx="98" cy="298" r="14" fill="#FFF0F3"/>
+  <circle cx="124" cy="300" r="14" fill="#FFCCD5"/>
+  <circle cx="150" cy="301" r="14" fill="#FFF0F3"/>
+  <circle cx="176" cy="300" r="14" fill="#FFCCD5"/>
+  <circle cx="202" cy="298" r="14" fill="#FFF0F3"/>
+  <circle cx="228" cy="295" r="14" fill="#FFCCD5"/>
+  <!-- Quả bông Pom-pom trên đỉnh -->
+  <circle cx="150" cy="48" r="22" fill="#FFD166"/>
+  <circle cx="142" cy="42" r="8" fill="#FFF3B0" opacity="0.7"/>
+
+</svg>

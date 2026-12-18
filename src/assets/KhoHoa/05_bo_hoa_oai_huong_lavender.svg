@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 450" width="400" height="450">
+  <defs>
+    <g id="lav-stem">
+      <line x1="0" y1="0" x2="0" y2="170" stroke="#588157" stroke-width="3.5" stroke-linecap="round" />
+      <ellipse cx="0" cy="8" rx="5" ry="7" fill="#9D4EDD" />
+      <ellipse cx="-7" cy="20" rx="5" ry="6" fill="#7B2CBF" />
+      <ellipse cx="7" cy="20" rx="5" ry="6" fill="#9D4EDD" />
+      <ellipse cx="-8" cy="34" rx="5.5" ry="6.5" fill="#9D4EDD" />
+      <ellipse cx="8" cy="34" rx="5.5" ry="6.5" fill="#7B2CBF" />
+      <ellipse cx="0" cy="44" rx="5" ry="6" fill="#C77DFF" />
+      <ellipse cx="-8" cy="52" rx="5.5" ry="6.5" fill="#7B2CBF" />
+      <ellipse cx="8" cy="52" rx="5.5" ry="6.5" fill="#9D4EDD" />
+      <ellipse cx="-7" cy="68" rx="5" ry="6" fill="#9D4EDD" />
+      <ellipse cx="7" cy="68" rx="5" ry="6" fill="#7B2CBF" />
+    </g>
+  </defs>
+  <!-- Giấy gói tím nhạt -->
+  <polygon points="200,335 95,140 200,85 305,140" fill="#E0AAFF" opacity="0.55" />
+  <!-- Các cành Lavender -->
+  <use href="#lav-stem" transform="translate(145, 130) rotate(-22)" />
+  <use href="#lav-stem" transform="translate(255, 130) rotate(22)" />
+  <use href="#lav-stem" transform="translate(170, 110) rotate(-12)" />
+  <use href="#lav-stem" transform="translate(230, 110) rotate(12)" />
+  <use href="#lav-stem" transform="translate(190, 95) rotate(-4)" />
+  <use href="#lav-stem" transform="translate(212, 98) rotate(5)" />
+  <use href="#lav-stem" transform="translate(160, 155) rotate(-15)" />
+  <use href="#lav-stem" transform="translate(240, 155) rotate(15)" />
+  <!-- Giấy gói trước -->
+  <polygon points="200,330 160,410 200,390 240,410" fill="#E0AAFF" opacity="0.7" />
+  <polygon points="95,175 195,255 205,330 140,295" fill="#F3D5FF" opacity="0.85" />
+  <polygon points="305,175 205,255 195,330 260,295" fill="#E0AAFF" opacity="0.85" />
+  <!-- Nơ trắng kem -->
+  <g transform="translate(200, 325)">
+    <path d="M-4,4 L-32,62 L-18,56 L-12,68 L2,8 Z" fill="#E9ECEF" />
+    <path d="M4,4 L32,62 L18,56 L12,68 L-2,8 Z" fill="#F8F9FA" />
+    <path d="M0,0 C-34,-22 -46,16 -4,6 Z" fill="#F8F9FA" />
+    <path d="M0,0 C34,-22 46,16 4,6 Z" fill="#F8F9FA" />
+    <rect x="-7" y="-6" width="14" height="13" rx="4" fill="#DEE2E6" />
+  </g>
+</svg>

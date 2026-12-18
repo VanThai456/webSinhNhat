@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <linearGradient id="c2_8" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF8FA3"/>
+      <stop offset="100%" stop-color="#E63946"/>
+    </linearGradient>
+    <radialGradient id="fl2_8" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#FF9E00" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FF9E00" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="pat2_8" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="12" height="24" fill="#FFFFFF" opacity="0.22"/>
+    </pattern>
+  </defs>
+  <!-- Que cắm bánh -->
+  <rect x="143" y="275" width="14" height="52" rx="6" fill="#E9ECEF" stroke="#CED4DA" stroke-width="2"/>
+  <!-- Bấc nến -->
+  <line x1="150" y1="45" x2="150" y2="68" stroke="#3D2616" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Ngọn lửa & hào quang -->
+  <circle cx="150" cy="30" r="28" fill="url(#fl2_8)"/>
+  <path d="M150,6 C138,24 141,46 150,46 C159,46 162,24 150,6 Z" fill="#FF8500"/>
+  <path d="M150,17 C144,27 146,43 150,43 C154,43 156,27 150,17 Z" fill="#FFF3B0"/>
+  <!-- Thân nến sáp -->
+  <g transform="translate(0, 10) scale(0.92) translate(13, 12)">
+    <path d="M150,65 C192,65 218,88 218,120 C218,142 205,158 188,167 C210,177 226,196 226,224 C226,262 196,285 150,285 C104,285 74,262 74,224 C74,196 90,177 112,167 C95,158 82,142 82,120 C82,88 108,65 150,65 Z M150,101 C134,101 124,110 124,124 C124,138 134,148 150,148 C166,148 176,138 176,124 C176,110 166,101 150,101 Z M150,185 C130,185 118,198 118,218 C118,238 130,249 150,249 C170,249 182,238 182,218 C182,198 170,185 150,185 Z" fill-rule="evenodd" fill="url(#c2_8)" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M150,65 C192,65 218,88 218,120 C218,142 205,158 188,167 C210,177 226,196 226,224 C226,262 196,285 150,285 C104,285 74,262 74,224 C74,196 90,177 112,167 C95,158 82,142 82,120 C82,88 108,65 150,65 Z M150,101 C134,101 124,110 124,124 C124,138 134,148 150,148 C166,148 176,138 176,124 C176,110 166,101 150,101 Z M150,185 C130,185 118,198 118,218 C118,238 130,249 150,249 C170,249 182,238 182,218 C182,198 170,185 150,185 Z" fill-rule="evenodd" fill="url(#pat2_8)"/>
+    <path d="M150,65 C192,65 218,88 218,120 C218,142 205,158 188,167 C210,177 226,196 226,224 C226,262 196,285 150,285 C104,285 74,262 74,224 C74,196 90,177 112,167 C95,158 82,142 82,120 C82,88 108,65 150,65 Z M150,101 C134,101 124,110 124,124 C124,138 134,148 150,148 C166,148 176,138 176,124 C176,110 166,101 150,101 Z M150,185 C130,185 118,198 118,218 C118,238 130,249 150,249 C170,249 182,238 182,218 C182,198 170,185 150,185 Z" fill-rule="evenodd" fill="none" stroke="#C9184A" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M104,112 C108,92 124,82 146,80" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  </g>
+</svg>

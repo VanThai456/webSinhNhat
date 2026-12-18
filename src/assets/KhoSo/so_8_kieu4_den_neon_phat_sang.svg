@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <filter id="neon_8" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur1"/>
+      <feGaussianBlur stdDeviation="16" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Khung nền tối bo góc giúp đèn Neon nổi bật tuyệt đối -->
+  <rect x="20" y="20" width="260" height="300" rx="32" fill="#120E24" stroke="#2D244C" stroke-width="3"/>
+  <!-- Viền ống đèn Neon -->
+  <g filter="url(#neon_8)">
+    <path d="M150,65 C192,65 218,88 218,120 C218,142 205,158 188,167 C210,177 226,196 226,224 C226,262 196,285 150,285 C104,285 74,262 74,224 C74,196 90,177 112,167 C95,158 82,142 82,120 C82,88 108,65 150,65 Z M150,101 C134,101 124,110 124,124 C124,138 134,148 150,148 C166,148 176,138 176,124 C176,110 166,101 150,101 Z M150,185 C130,185 118,198 118,218 C118,238 130,249 150,249 C170,249 182,238 182,218 C182,198 170,185 150,185 Z" fill-rule="evenodd" fill="none" stroke="#FF2A85" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M150,65 C192,65 218,88 218,120 C218,142 205,158 188,167 C210,177 226,196 226,224 C226,262 196,285 150,285 C104,285 74,262 74,224 C74,196 90,177 112,167 C95,158 82,142 82,120 C82,88 108,65 150,65 Z M150,101 C134,101 124,110 124,124 C124,138 134,148 150,148 C166,148 176,138 176,124 C176,110 166,101 150,101 Z M150,185 C130,185 118,198 118,218 C118,238 130,249 150,249 C170,249 182,238 182,218 C182,198 170,185 150,185 Z" fill-rule="evenodd" fill="none" stroke="#00F5D4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(3,3)"/>
+    <path d="M150,65 C192,65 218,88 218,120 C218,142 205,158 188,167 C210,177 226,196 226,224 C226,262 196,285 150,285 C104,285 74,262 74,224 C74,196 90,177 112,167 C95,158 82,142 82,120 C82,88 108,65 150,65 Z M150,101 C134,101 124,110 124,124 C124,138 134,148 150,148 C166,148 176,138 176,124 C176,110 166,101 150,101 Z M150,185 C130,185 118,198 118,218 C118,238 130,249 150,249 C170,249 182,238 182,218 C182,198 170,185 150,185 Z" fill-rule="evenodd" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>

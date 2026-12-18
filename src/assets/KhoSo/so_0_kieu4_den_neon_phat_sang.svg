@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="300" height="340">
+  <defs>
+    <filter id="neon_0" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur1"/>
+      <feGaussianBlur stdDeviation="16" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Khung nền tối bo góc giúp đèn Neon nổi bật tuyệt đối -->
+  <rect x="20" y="20" width="260" height="300" rx="32" fill="#120E24" stroke="#2D244C" stroke-width="3"/>
+  <!-- Viền ống đèn Neon -->
+  <g filter="url(#neon_0)">
+    <path d="M150,65 C208,65 232,112 232,175 C232,238 208,285 150,285 C92,285 68,238 68,175 C68,112 92,65 150,65 Z M150,108 C124,108 114,136 114,175 C114,214 124,242 150,242 C176,242 186,214 186,175 C186,136 176,108 150,108 Z" fill-rule="evenodd" fill="none" stroke="#FF2A85" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M150,65 C208,65 232,112 232,175 C232,238 208,285 150,285 C92,285 68,238 68,175 C68,112 92,65 150,65 Z M150,108 C124,108 114,136 114,175 C114,214 124,242 150,242 C176,242 186,214 186,175 C186,136 176,108 150,108 Z" fill-rule="evenodd" fill="none" stroke="#00F5D4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(3,3)"/>
+    <path d="M150,65 C208,65 232,112 232,175 C232,238 208,285 150,285 C92,285 68,238 68,175 C68,112 92,65 150,65 Z M150,108 C124,108 114,136 114,175 C114,214 124,242 150,242 C176,242 186,214 186,175 C186,136 176,108 150,108 Z" fill-rule="evenodd" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <defs>
+    <g id="sakura">
+      <path d="M0,0 C-10,-18 -6,-34 0,-28 C6,-34 10,-18 0,0 Z" fill="#FFB3C6" transform="rotate(0)" />
+      <path d="M0,0 C-10,-18 -6,-34 0,-28 C6,-34 10,-18 0,0 Z" fill="#FFB3C6" transform="rotate(72)" />
+      <path d="M0,0 C-10,-18 -6,-34 0,-28 C6,-34 10,-18 0,0 Z" fill="#FFB3C6" transform="rotate(144)" />
+      <path d="M0,0 C-10,-18 -6,-34 0,-28 C6,-34 10,-18 0,0 Z" fill="#FFB3C6" transform="rotate(216)" />
+      <path d="M0,0 C-10,-18 -6,-34 0,-28 C6,-34 10,-18 0,0 Z" fill="#FFB3C6" transform="rotate(288)" />
+      <circle cx="0" cy="0" r="6" fill="#FF4D6D" />
+      <circle cx="-4" cy="-5" r="1.5" fill="#FFD166" />
+      <circle cx="4" cy="-5" r="1.5" fill="#FFD166" />
+      <circle cx="0" cy="6" r="1.5" fill="#FFD166" />
+    </g>
+  </defs>
+  <!-- Cành gỗ nâu uốn lượn -->
+  <path d="M30,320 Q130,250 200,170 T320,60" stroke="#6F4E37" stroke-width="9" stroke-linecap="round" fill="none" />
+  <path d="M140,235 Q110,175 85,130" stroke="#6F4E37" stroke-width="5" stroke-linecap="round" fill="none" />
+  <path d="M210,160 Q255,165 295,150" stroke="#6F4E37" stroke-width="5" stroke-linecap="round" fill="none" />
+  <!-- Lá non -->
+  <ellipse cx="265" cy="95" rx="14" ry="6" transform="rotate(-35 265 95)" fill="#80B918" />
+  <ellipse cx="115" cy="180" rx="13" ry="5.5" transform="rotate(-50 115 180)" fill="#80B918" />
+  <!-- Hoa anh đào -->
+  <use href="#sakura" transform="translate(85, 130) scale(0.95)" />
+  <use href="#sakura" transform="translate(135, 175) scale(1.1)" />
+  <use href="#sakura" transform="translate(200, 170) scale(1.15)" />
+  <use href="#sakura" transform="translate(245, 125) scale(1.0)" />
+  <use href="#sakura" transform="translate(295, 150) scale(0.9)" />
+  <use href="#sakura" transform="translate(315, 65) scale(0.85)" />
+  <!-- Nụ hoa -->
+  <circle cx="170" cy="120" r="7" fill="#FF758F" />
+  <circle cx="280" cy="115" r="6" fill="#FF758F" />
+</svg>

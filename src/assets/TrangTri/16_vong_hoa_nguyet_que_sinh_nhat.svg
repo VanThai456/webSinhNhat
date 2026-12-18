@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" width="420" height="420">
+  <defs>
+
+  </defs>
+
+  <!-- Vòng cành xanh -->
+  <circle cx="210" cy="210" r="145" fill="none" stroke="#588157" stroke-width="8"/>
+  <circle cx="210" cy="210" r="138" fill="none" stroke="#A3B18A" stroke-width="3" stroke-dasharray="10,8"/>
+  <!-- Lá xung quanh vòng -->
+  <g fill="#6A994E">
+    <ellipse cx="210" cy="60" rx="16" ry="8" transform="rotate(-15 210 60)"/>
+    <ellipse cx="285" cy="82" rx="16" ry="8" transform="rotate(20 285 82)"/>
+    <ellipse cx="340" cy="145" rx="16" ry="8" transform="rotate(55 340 145)"/>
+    <ellipse cx="355" cy="225" rx="16" ry="8" transform="rotate(95 355 225)"/>
+    <ellipse cx="325" cy="300" rx="16" ry="8" transform="rotate(135 325 300)"/>
+    <ellipse cx="255" cy="348" rx="16" ry="8" transform="rotate(170 255 348)"/>
+    <ellipse cx="165" cy="348" rx="16" ry="8" transform="rotate(-170 165 348)"/>
+    <ellipse cx="95" cy="300" rx="16" ry="8" transform="rotate(-135 95 300)"/>
+    <ellipse cx="65" cy="225" rx="16" ry="8" transform="rotate(-95 65 225)"/>
+    <ellipse cx="80" cy="145" rx="16" ry="8" transform="rotate(-55 80 145)"/>
+    <ellipse cx="135" cy="82" rx="16" ry="8" transform="rotate(-20 135 82)"/>
+  </g>
+  <!-- Hoa điểm xuyết trên vòng -->
+  <circle cx="115" cy="105" r="22" fill="#FF8FA3"/>
+  <circle cx="115" cy="105" r="8" fill="#FFD166"/>
+  <circle cx="305" cy="105" r="22" fill="#FFB3C6"/>
+  <circle cx="305" cy="105" r="8" fill="#FF4D6D"/>
+  <circle cx="95" cy="285" r="20" fill="#FFD166"/>
+  <circle cx="95" cy="285" r="7" fill="#F77F00"/>
+  <circle cx="325" cy="285" r="20" fill="#FF8FA3"/>
+  <circle cx="325" cy="285" r="7" fill="#C9184A"/>
+  <!-- Nơ hồng ở đỉnh vòng hoa -->
+  <g transform="translate(210, 62)">
+    <path d="M0,0 C-35,-28 -48,14 -5,6 Z" fill="#FF4D6D"/>
+    <path d="M0,0 C35,-28 48,14 5,6 Z" fill="#FF4D6D"/>
+    <path d="M-4,4 L-22,42 L-10,36 Z" fill="#C9184A"/>
+    <path d="M4,4 L22,42 L10,36 Z" fill="#C9184A"/>
+    <rect x="-8" y="-6" width="16" height="14" rx="5" fill="#C9184A"/>
+  </g>
+
+</svg>

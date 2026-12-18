@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { resolveRequestOrigin } from "./lib/request-origin";
 import { getSupabaseEnv } from "./lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
@@ -34,7 +35,16 @@ export async function proxy(request: NextRequest) {
   });
 
   // Refresh session cookies if expired.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user && request.nextUrl.pathname.startsWith("/tao-thiep")) {
+    const loginUrl = new URL("/dang-nhap", resolveRequestOrigin(request));
+    const target = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    loginUrl.searchParams.set("redirect", target);
+    return NextResponse.redirect(loginUrl);
+  }
 
   return response;
 }

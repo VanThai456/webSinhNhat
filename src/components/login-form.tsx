@@ -4,7 +4,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { getUserInitials } from "../lib/auth-store";
+import { getPlanLimits, normalizePlanTier } from "../lib/plans";
+import {
+  normalizeWhitespace,
+  validateEmail,
+  validateFullName,
+} from "../lib/form-validation";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
+import { AccountTransactionsCard } from "./account-transactions-card";
 import { useAuth } from "./auth-provider";
 
 type AuthMode = "signin" | "signup";
@@ -108,10 +115,16 @@ export function LoginForm() {
     setError("");
     setNotice("");
 
-    const trimmedName = name.trim();
+    const trimmedName = normalizeWhitespace(name);
     const trimmedEmail = email.trim();
 
-    if (!trimmedEmail || !password) {
+    const emailError = validateEmail(trimmedEmail);
+    if (emailError) {
+      setError(emailError);
+      return;
+    }
+
+    if (!password) {
       setError("Vui lòng nhập đầy đủ email và mật khẩu.");
       return;
     }
@@ -139,8 +152,9 @@ export function LoginForm() {
         router.push(redirectTo);
         router.refresh();
       } else {
-        if (!trimmedName) {
-          setError("Vui lòng nhập họ và tên để tạo tài khoản.");
+        const nameError = validateFullName(trimmedName);
+        if (nameError) {
+          setError(nameError);
           return;
         }
 
@@ -203,46 +217,126 @@ export function LoginForm() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-rose-100 bg-white p-8 text-center text-sm text-rose-700 shadow-[0_8px_30px_rgba(115,45,67,0.05)]">
+      <div className="mx-auto max-w-md rounded-3xl border border-sage-100 bg-white p-8 text-center text-sm text-sage-700 shadow-[0_8px_30px_rgba(34,58,48,0.05)]">
         Đang kiểm tra phiên đăng nhập...
       </div>
     );
   }
 
   if (user) {
-    return (
-      <div className="mx-auto max-w-md rounded-3xl border border-rose-100 bg-white p-7 text-center shadow-[0_8px_30px_rgba(115,45,67,0.05)] sm:p-9">
-        {user.avatarUrl ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            alt={user.name}
-            className="mx-auto size-16 rounded-full object-cover ring-4 ring-rose-100"
-            referrerPolicy="no-referrer"
-            src={user.avatarUrl}
-          />
-        ) : (
-          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-rose-700 text-lg font-semibold text-white ring-4 ring-rose-100">
-            {getUserInitials(user.name)}
-          </div>
-        )}
+    const currentTier = normalizePlanTier(user.planTier);
+    const currentPlan = getPlanLimits(currentTier);
 
-        <h2 className="mt-5 text-2xl font-semibold text-rose-950">
+    return (
+      <div className="mx-auto max-w-md rounded-3xl border border-sage-100 bg-white p-7 text-center shadow-[0_8px_30px_rgba(34,58,48,0.05)] sm:p-9">
+        <div
+          className={`relative mx-auto inline-flex size-16 items-center justify-center rounded-full ${
+            user.isUpgraded
+              ? "bg-gradient-to-tr from-amber-400 via-yellow-300 to-peach-500 p-[3px] shadow-[0_0_20px_rgba(245,158,11,0.45)]"
+              : "ring-4 ring-sage-100"
+          }`}
+        >
+          {user.avatarUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              alt={user.name}
+              className="size-full rounded-full bg-white object-cover p-[2px]"
+              referrerPolicy="no-referrer"
+              src={user.avatarUrl}
+            />
+          ) : (
+            <div
+              className={`flex size-full items-center justify-center rounded-full text-lg font-semibold text-white ${
+                user.isUpgraded
+                  ? "bg-gradient-to-br from-amber-500 via-peach-500 to-sage-700"
+                  : "bg-sage-700"
+              }`}
+            >
+              {getUserInitials(user.name)}
+            </div>
+          )}
+          {user.isUpgraded ? (
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-white bg-amber-500 text-xs font-bold text-white shadow"
+            >
+              ★
+            </span>
+          ) : null}
+        </div>
+
+        <h2 className="mt-5 text-2xl font-semibold text-sage-950">
           {user.name}
         </h2>
-        <p className="mt-1 text-sm text-rose-950/65">{user.email}</p>
-        <p className="mt-4 text-sm leading-6 text-rose-950/70">
-          Tài khoản Supabase của bạn đã sẵn sàng để lưu và quản lý thiệp.
-        </p>
+        <p className="mt-1 text-sm text-sage-950/65">{user.email}</p>
 
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <div className="mt-5 rounded-2xl border border-sage-100 bg-[#faf8f4] p-4 text-left">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium text-sage-950/70">
+              Gói đang sử dụng
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold ${
+                currentTier === "pro"
+                  ? "bg-amber-500 text-white"
+                  : currentTier === "basic"
+                    ? "bg-peach-500 text-white"
+                    : "bg-sage-200 text-sage-900"
+              }`}
+            >
+              {currentTier !== "free" ? <span>★</span> : null}
+              <span>
+                Gói {currentPlan.name} ({currentPlan.priceFormatted})
+              </span>
+            </span>
+          </div>
+
+          <ul className="mt-3 space-y-1.5 border-t border-sage-100 pt-3 text-xs text-sage-950/75">
+            <li>
+              • Số thiệp tối đa:{" "}
+              <strong>{currentPlan.maxInvitations} thiệp</strong>
+            </li>
+            <li>
+              • Thời hạn lưu thiệp:{" "}
+              <strong>{currentPlan.retentionLabel}</strong>
+            </li>
+            <li>
+              • Phản hồi khách mời:{" "}
+              <strong>
+                {currentPlan.maxRsvpsPerInvitation === null
+                  ? "Không giới hạn"
+                  : `Tối đa ${currentPlan.maxRsvpsPerInvitation} lượt / thiệp`}
+              </strong>
+            </li>
+            <li>
+              • Ảnh kỷ niệm tải lên:{" "}
+              <strong>{currentPlan.maxImagesPerInvitation} ảnh / thiệp</strong>
+            </li>
+          </ul>
+        </div>
+
+        <AccountTransactionsCard compact userId={user.id} />
+
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">
           <Link
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-rose-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-800"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-sage-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-800"
+            data-gsap-btn="primary"
             href="/thiep-cua-toi"
           >
             Thiệp của tôi
           </Link>
+          {currentTier !== "pro" ? (
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-peach-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-peach-600"
+              data-gsap-btn="primary"
+              href="/bang-gia"
+            >
+              Nâng cấp gói
+            </Link>
+          ) : null}
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-rose-200 bg-white px-6 py-2.5 text-sm font-semibold text-rose-900 transition-colors hover:bg-rose-50"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-sage-200 bg-white px-5 py-2.5 text-sm font-semibold text-sage-900 transition-colors hover:bg-sage-50"
+            data-gsap-btn="light"
             onClick={async () => {
               await signOut();
               router.refresh();
@@ -257,7 +351,7 @@ export function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-3xl border border-rose-100 bg-white p-6 shadow-[0_8px_30px_rgba(115,45,67,0.05)] sm:p-8">
+    <div className="mx-auto max-w-md rounded-3xl border border-sage-100 bg-white p-6 shadow-[0_8px_30px_rgba(34,58,48,0.05)] sm:p-8">
       {!isConfigured ? (
         <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">
           <p className="font-semibold">Chưa cấu hình Supabase (.env.local)</p>
@@ -269,12 +363,12 @@ export function LoginForm() {
         </div>
       ) : null}
 
-      <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl bg-rose-50 p-1">
+      <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl bg-sage-50 p-1">
         <button
           className={`min-h-10 rounded-xl text-sm font-semibold transition ${
             mode === "signin"
-              ? "bg-white text-rose-950 shadow-sm"
-              : "text-rose-900/70"
+              ? "bg-white text-sage-950 shadow-sm"
+              : "text-sage-900/70"
           }`}
           onClick={() => {
             setMode("signin");
@@ -288,8 +382,8 @@ export function LoginForm() {
         <button
           className={`min-h-10 rounded-xl text-sm font-semibold transition ${
             mode === "signup"
-              ? "bg-white text-rose-950 shadow-sm"
-              : "text-rose-900/70"
+              ? "bg-white text-sage-950 shadow-sm"
+              : "text-sage-900/70"
           }`}
           onClick={() => {
             setMode("signup");
@@ -305,12 +399,12 @@ export function LoginForm() {
       <form className="space-y-4" onSubmit={handleSubmit}>
         {mode === "signup" ? (
           <label className="block">
-            <span className="mb-2 block text-sm font-medium text-rose-950">
+            <span className="mb-2 block text-sm font-medium text-sage-950">
               Họ và tên
             </span>
             <input
               autoComplete="name"
-              className="min-h-12 w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-base text-rose-950 outline-none transition placeholder:text-rose-950/40 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
+              className="min-h-12 w-full rounded-2xl border border-sage-200 bg-white px-4 py-3 text-base text-sage-950 outline-none transition placeholder:text-sage-950/40 focus:border-sage-500 focus:ring-4 focus:ring-sage-100"
               onChange={(event) => setName(event.target.value)}
               placeholder="Ví dụ: Minh Anh"
               required
@@ -321,12 +415,12 @@ export function LoginForm() {
         ) : null}
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-rose-950">
+          <span className="mb-2 block text-sm font-medium text-sage-950">
             Email / Gmail
           </span>
           <input
             autoComplete="email"
-            className="min-h-12 w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-base text-rose-950 outline-none transition placeholder:text-rose-950/40 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
+            className="min-h-12 w-full rounded-2xl border border-sage-200 bg-white px-4 py-3 text-base text-sage-950 outline-none transition placeholder:text-sage-950/40 focus:border-sage-500 focus:ring-4 focus:ring-sage-100"
             onChange={(event) => setEmail(event.target.value)}
             placeholder="ban@gmail.com"
             required
@@ -338,7 +432,7 @@ export function LoginForm() {
         <div>
           <label className="block">
             <span className="mb-2 flex items-center justify-between gap-3">
-              <span className="text-sm font-medium text-rose-950">
+              <span className="text-sm font-medium text-sage-950">
                 Mật khẩu
               </span>
               {mode === "signup" ? (
@@ -361,7 +455,7 @@ export function LoginForm() {
                 autoComplete={
                   mode === "signin" ? "current-password" : "new-password"
                 }
-                className="min-h-12 w-full rounded-2xl border border-rose-200 bg-white py-3 pl-4 pr-16 text-base text-rose-950 outline-none transition placeholder:text-rose-950/40 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
+                className="min-h-12 w-full rounded-2xl border border-sage-200 bg-white py-3 pl-4 pr-16 text-base text-sage-950 outline-none transition placeholder:text-sage-950/40 focus:border-sage-500 focus:ring-4 focus:ring-sage-100"
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder={
                   mode === "signup"
@@ -373,7 +467,7 @@ export function LoginForm() {
                 value={password}
               />
               <button
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-xs font-semibold text-sage-700 transition hover:bg-sage-50"
                 onClick={() => setShowPassword((current) => !current)}
                 type="button"
               >
@@ -384,7 +478,7 @@ export function LoginForm() {
         </div>
 
         {error ? (
-          <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             {error}
           </p>
         ) : null}
@@ -396,7 +490,8 @@ export function LoginForm() {
         ) : null}
 
         <button
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-rose-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-55"
+          className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-sage-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-sage-800 disabled:cursor-not-allowed disabled:opacity-55"
+          data-gsap-btn="primary"
           disabled={
             !isConfigured ||
             submitting ||
@@ -413,20 +508,23 @@ export function LoginForm() {
       </form>
 
       <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-rose-100" />
-        <span className="text-xs font-medium uppercase tracking-[0.14em] text-rose-950/45">
+        <div className="h-px flex-1 bg-sage-100" />
+        <span className="text-xs font-medium uppercase tracking-[0.14em] text-sage-950/45">
           Hoặc
         </span>
-        <div className="h-px flex-1 bg-rose-100" />
+        <div className="h-px flex-1 bg-sage-100" />
       </div>
 
       <button
-        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-rose-200 bg-white px-5 py-3 text-sm font-semibold text-rose-950 transition-colors hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-sage-200 bg-white px-5 py-3 text-sm font-semibold text-sage-950 transition-colors hover:bg-sage-50 disabled:cursor-not-allowed disabled:opacity-60"
+        data-gsap-btn="light"
         disabled={!isConfigured || submitting}
         onClick={handleGoogleLogin}
         type="button"
       >
-        <GoogleIcon />
+        <span data-gsap-icon="true">
+          <GoogleIcon />
+        </span>
         <span>Tiếp tục với Google</span>
       </button>
     </div>
@@ -440,7 +538,7 @@ function StarIcon({ active }: { active: boolean }) {
       className={`size-5 shrink-0 transition-all duration-300 ${
         active
           ? "scale-110 fill-amber-400 text-amber-500 drop-shadow-[0_1px_2px_rgba(245,158,11,0.35)]"
-          : "fill-transparent text-rose-200"
+          : "fill-transparent text-sage-200"
       }`}
       stroke="currentColor"
       strokeLinecap="round"
@@ -463,6 +561,23 @@ function translateAuthError(message: string) {
   }
   if (lower.includes("user already registered")) {
     return "Email này đã được đăng ký. Hãy chuyển sang tab Đăng nhập.";
+  }
+  const waitMatch = lower.match(/after\s+(\d+)\s+second/);
+  if (
+    waitMatch ||
+    lower.includes("security purposes") ||
+    lower.includes("rate limit")
+  ) {
+    const secs = waitMatch?.[1];
+    return secs
+      ? `Bạn vừa gửi yêu cầu tạo tài khoản trước đó. Vì lý do bảo mật chống spam, vui lòng đợi ${secs} giây rồi thử lại (hoặc kiểm tra hộp thư xác nhận và chuyển sang tab Đăng nhập).`
+      : "Bạn thao tác quá nhanh. Vui lòng đợi khoảng 1 phút rồi thử lại hoặc kiểm tra hộp thư email của bạn.";
+  }
+  if (lower.includes("unable to validate email") || lower.includes("invalid email")) {
+    return "Địa chỉ email không hợp lệ. Vui lòng kiểm tra lại.";
+  }
+  if (lower.includes("password should be")) {
+    return "Mật khẩu chưa đáp ứng đủ độ mạnh theo yêu cầu.";
   }
   return message;
 }

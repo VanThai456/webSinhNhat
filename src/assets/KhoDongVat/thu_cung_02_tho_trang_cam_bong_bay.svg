@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" width="320" height="360">
+  <!-- Bóng đổ -->
+  <ellipse cx="160" cy="322" rx="68" ry="12" fill="#DEE2E6"/>
+  <g transform="translate(0, 0)">
+    
+        <ellipse cx="132" cy="65" rx="14" ry="44" transform="rotate(-10 132 65)" fill="#F8F9FA"/>
+        <ellipse cx="132" cy="65" rx="7" ry="32" transform="rotate(-10 132 65)" fill="#FFCCD5"/>
+        <ellipse cx="188" cy="65" rx="14" ry="44" transform="rotate(10 188 65)" fill="#F8F9FA"/>
+        <ellipse cx="188" cy="65" rx="7" ry="32" transform="rotate(10 188 65)" fill="#FFCCD5"/>
+    <!-- Chân -->
+    <ellipse cx="122" cy="304" rx="24" ry="18" fill="#F8F9FA"/>
+    <ellipse cx="122" cy="304" rx="13" ry="10" fill="#FFCCD5"/>
+    <ellipse cx="198" cy="304" rx="24" ry="18" fill="#F8F9FA"/>
+    <ellipse cx="198" cy="304" rx="13" ry="10" fill="#FFCCD5"/>
+    <!-- Thân tròn -->
+    <ellipse cx="160" cy="240" rx="62" ry="68" fill="#F8F9FA"/>
+    <ellipse cx="160" cy="245" rx="40" ry="46" fill="#FFCCD5" opacity="0.65"/>
+    <!-- Đầu -->
+    <ellipse cx="160" cy="134" rx="58" ry="50" fill="#F8F9FA"/>
+    
+    <!-- Má hồng -->
+    <ellipse cx="120" cy="146" rx="9" ry="5" fill="#FF8FA3" opacity="0.7"/>
+    <ellipse cx="200" cy="146" rx="9" ry="5" fill="#FF8FA3" opacity="0.7"/>
+    
+      <circle cx="136" cy="132" r="6" fill="#2B2D42"/>
+      <circle cx="134" cy="130" r="2" fill="#FFFFFF"/>
+      <circle cx="184" cy="132" r="6" fill="#2B2D42"/>
+      <circle cx="182" cy="130" r="2" fill="#FFFFFF"/>
+    
+    
+        <ellipse cx="160" cy="150" rx="20" ry="14" fill="#FFFDF9" opacity="0.9"/>
+        <ellipse cx="160" cy="144" rx="7" ry="5" fill="#2B2D42"/>
+        <path d="M152,154 Q160,162 168,154" stroke="#2B2D42" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    
+    
+        <g transform="translate(245, 95)">
+          <path d="M0,42 Q-12,75 -18,102" stroke="#ADB5BD" stroke-width="2" fill="none"/>
+          <ellipse cx="0" cy="0" rx="28" ry="35" fill="#FF4D6D"/>
+          <ellipse cx="-9" cy="-12" rx="5" ry="10" transform="rotate(-20 -9 -12)" fill="#FFFFFF" opacity="0.55"/>
+        </g>
+    <ellipse cx="102" cy="222" rx="18" ry="14" transform="rotate(-25 102 222)" fill="#F8F9FA"/>
+    <ellipse cx="222" cy="195" rx="18" ry="14" transform="rotate(-35 222 195)" fill="#F8F9FA"/>
+  </g>
+</svg>

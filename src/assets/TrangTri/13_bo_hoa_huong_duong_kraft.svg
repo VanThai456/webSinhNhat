@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" width="400" height="440">
+  <defs>
+
+    <g id="sf13">
+      <g fill="#E59800" transform="rotate(15)">
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(0)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(30)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(60)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(90)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(120)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(150)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(180)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(210)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(240)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(270)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(300)"/>
+        <ellipse cx="0" cy="-36" rx="8" ry="22" transform="rotate(330)"/>
+      </g>
+      <g fill="#FFC300">
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(0)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(30)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(60)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(90)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(120)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(150)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(180)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(210)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(240)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(270)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(300)"/>
+        <ellipse cx="0" cy="-38" rx="7" ry="22" transform="rotate(330)"/>
+      </g>
+      <circle cx="0" cy="0" r="21" fill="#4A2511"/>
+      <circle cx="0" cy="0" r="14" fill="#2B1306"/>
+    </g>
+
+  </defs>
+
+  <polygon points="200,320 95,120 200,75 305,120" fill="#D2A679"/>
+  <polygon points="200,320 75,165 130,105 200,250" fill="#B88A5D"/>
+  <polygon points="200,320 325,165 270,105 200,250" fill="#B88A5D"/>
+  <path d="M140,210 Q90,170 110,130 Q150,150 165,200 Z" fill="#4E7A51"/>
+  <path d="M260,210 Q310,170 290,130 Q250,150 235,200 Z" fill="#4E7A51"/>
+  <path d="M180,180 Q160,115 200,95 Q235,120 215,180 Z" fill="#6BA368"/>
+  <use href="#sf13" transform="translate(145, 185) scale(0.85) rotate(-15)"/>
+  <use href="#sf13" transform="translate(255, 185) scale(0.85) rotate(15)"/>
+  <use href="#sf13" transform="translate(200, 165) scale(1.05)"/>
+  <use href="#sf13" transform="translate(195, 225) scale(0.75) rotate(10)"/>
+  <polygon points="200,310 155,405 200,385 245,405" fill="#D2A679"/>
+  <polygon points="85,180 185,245 205,325 140,295" fill="#E3BC94"/>
+  <polygon points="315,180 215,245 195,325 260,295" fill="#F3D5B5"/>
+  <g transform="translate(200, 315)">
+    <path d="M-5,5 L-38,65 L-22,60 L-15,72 L2,10 Z" fill="#7E48A8"/>
+    <path d="M5,5 L38,65 L22,60 L15,72 L-2,10 Z" fill="#9D65C9"/>
+    <path d="M0,0 C-35,-28 -55,15 -5,8 Z" fill="#9D65C9"/>
+    <path d="M0,0 C35,-28 55,15 5,8 Z" fill="#9D65C9"/>
+    <rect x="-8" y="-7" width="16" height="16" rx="5" fill="#7E48A8"/>
+  </g>
+
+</svg>

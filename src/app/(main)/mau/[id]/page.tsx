@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GsapStaggerGroup } from "@/components/gsap-stagger-group";
 import { SamplePhoneMockup } from "@/components/sample-phone-mockup";
 import { categories, sampleInvitations } from "@/lib/invitation-catalog";
 
@@ -13,7 +14,7 @@ type FeatureIconId =
   | "calendar"
   | "photos"
   | "music"
-  | "download";
+  | "share";
 
 const TEMPLATE_FEATURES: {
   description: string;
@@ -36,7 +37,7 @@ const TEMPLATE_FEATURES: {
     title: "Lịch đánh dấu ngày",
   },
   {
-    description: "1 ảnh bìa nổi bật và tối đa 4 ảnh kỷ niệm",
+    description: "Đổi ảnh kỷ niệm linh hoạt (3–30 ảnh tùy gói)",
     icon: "photos",
     title: "Ảnh có thể thay",
   },
@@ -46,9 +47,9 @@ const TEMPLATE_FEATURES: {
     title: "Nhạc nền",
   },
   {
-    description: "Xuất thành ảnh tĩnh để chia sẻ nhanh",
-    icon: "download",
-    title: "Tải ảnh thiệp",
+    description: "Nhận link riêng và mã QR để gửi qua Zalo, Messenger",
+    icon: "share",
+    title: "Chia sẻ link & mã QR",
   },
 ];
 
@@ -77,10 +78,10 @@ export default async function SamplePage({ params }: SamplePageProps) {
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <nav
           aria-label="Đường dẫn trang"
-          className="flex flex-wrap items-center gap-2 text-sm text-rose-950/60"
+          className="flex flex-wrap items-center gap-2 text-sm text-sage-950/60"
         >
           <Link
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-rose-800"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-sage-800"
             href="/"
           >
             <svg
@@ -99,41 +100,41 @@ export default async function SamplePage({ params }: SamplePageProps) {
             <span>Trang chủ</span>
           </Link>
           <span aria-hidden="true">&rsaquo;</span>
-          <Link className="transition-colors hover:text-rose-800" href="/mau">
+          <Link className="transition-colors hover:text-sage-800" href="/mau">
             Mẫu thiệp
           </Link>
           <span aria-hidden="true">&rsaquo;</span>
           <Link
-            className="transition-colors hover:text-rose-800"
+            className="transition-colors hover:text-sage-800"
             href={`/mau?danhMuc=${category.slug}`}
           >
             {category.name}
           </Link>
           <span aria-hidden="true">&rsaquo;</span>
-          <span className="font-medium text-rose-950">{sample.name}</span>
+          <span className="font-medium text-sage-950">{sample.name}</span>
         </nav>
 
-        <div className="mt-8 grid items-start gap-12 lg:grid-cols-[1fr_minmax(0,360px)] lg:gap-14">
+        <div className="mt-6 grid items-center gap-8 rounded-[2rem] border border-sage-100 bg-gradient-to-br from-white via-sage-50/70 to-peach-100/55 p-5 sm:p-8 lg:grid-cols-[1fr_minmax(0,360px)] lg:gap-12 lg:p-10">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-rose-200 bg-white px-3.5 py-1 text-xs font-medium text-rose-900">
+              <span className="rounded-full border border-sage-200 bg-white px-3.5 py-1 text-xs font-medium text-sage-900">
                 {category.name} · {category.age}
               </span>
-              <span className="rounded-full border border-rose-200 bg-white px-3.5 py-1 text-xs font-medium text-rose-900">
-                Miễn phí
+              <span className="rounded-full border border-peach-200 bg-peach-50 px-3.5 py-1 text-xs font-medium text-peach-700">
+                Dùng thử miễn phí
               </span>
-              <span className="rounded-full border border-rose-200 bg-white px-3.5 py-1 text-xs font-medium text-rose-900">
+              <span className="rounded-full border border-sage-200 bg-white px-3.5 py-1 text-xs font-medium text-sage-900">
                 Mã mẫu {category.number}
               </span>
             </div>
 
-            <h1 className="mt-5 text-3xl font-semibold tracking-tight text-rose-950 sm:text-5xl">
+            <h1 className="mt-5 font-[family-name:var(--font-lora)] text-3xl font-bold tracking-tight text-sage-950 sm:text-5xl">
               {sample.name}
             </h1>
 
-            <p className="mt-4 max-w-2xl text-base leading-7 text-rose-950/75">
+            <p className="mt-4 max-w-2xl text-base leading-7 text-sage-950/75">
               Mẫu thiệp phong cách {category.name.toLowerCase()} với chủ đề{" "}
-              <span className="font-medium text-rose-950">
+              <span className="font-medium text-sage-950">
                 &ldquo;{sample.headline}&rdquo;
               </span>{" "}
               ({sample.ageLine}). Hỗ trợ tùy chỉnh nội dung, ảnh kỷ niệm, lịch
@@ -142,45 +143,57 @@ export default async function SamplePage({ params }: SamplePageProps) {
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-rose-700 px-7 py-3 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(166,56,104,0.22)] transition-colors hover:bg-rose-800"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-sage-700 px-7 py-3 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(47,85,67,0.22)] transition-colors hover:bg-sage-800"
+                data-gsap-btn="primary"
                 href={`/tao-thiep/${sample.id}`}
+                prefetch={false}
               >
                 <span>Dùng mẫu này</span>
-                <span aria-hidden="true">&rarr;</span>
+                <span aria-hidden="true" data-gsap-arrow="true">
+                  &rarr;
+                </span>
               </Link>
               <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-semibold text-rose-900 transition-colors hover:bg-rose-50"
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-sage-200 bg-white px-6 py-3 text-sm font-semibold text-sage-900 transition-colors hover:bg-sage-50"
+                data-gsap-btn="light"
                 href={`/mau?danhMuc=${category.slug}`}
               >
-                &larr; Xem mẫu khác
+                <span aria-hidden="true" data-gsap-arrow-left="true">
+                  &larr;
+                </span>
+                <span>Xem mẫu khác</span>
               </Link>
             </div>
 
-            <div className="mt-10 border-t border-rose-100 pt-8">
-              <h2 className="text-lg font-semibold text-rose-950">
+            <div className="mt-10 border-t border-sage-100 pt-8">
+              <h2 className="text-lg font-semibold text-sage-950">
                 Có trong mẫu này
               </h2>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <GsapStaggerGroup
+                className="mt-4 grid gap-3 sm:grid-cols-2"
+                stagger={0.055}
+              >
                 {TEMPLATE_FEATURES.map((feature) => (
                   <div
-                    className="flex items-center gap-3.5 rounded-2xl border border-rose-100 bg-white p-3.5 shadow-[0_4px_18px_rgba(115,45,67,0.03)]"
+                    className="flex items-center gap-3.5 rounded-2xl border border-sage-100 bg-white p-3.5 shadow-[0_4px_18px_rgba(34,58,48,0.03)] transition-colors hover:border-sage-200"
+                    data-gsap-item="true"
                     key={feature.title}
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sage-50 text-sage-700">
                       <FeatureIcon icon={feature.icon} />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-rose-950">
+                      <p className="text-sm font-semibold text-sage-950">
                         {feature.title}
                       </p>
-                      <p className="mt-0.5 text-xs text-rose-950/65">
+                      <p className="mt-0.5 text-xs text-sage-950/65">
                         {feature.description}
                       </p>
                     </div>
                   </div>
                 ))}
-              </div>
+              </GsapStaggerGroup>
             </div>
           </div>
 
@@ -245,11 +258,13 @@ function FeatureIcon({ icon }: { icon: FeatureIconId }) {
           <circle cx="16" cy="16" r="3" />
         </svg>
       );
-    case "download":
+    case "share":
       return (
         <svg {...props}>
-          <path d="M12 3v12m0 0-4-4m4 4 4-4" />
-          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
         </svg>
       );
   }

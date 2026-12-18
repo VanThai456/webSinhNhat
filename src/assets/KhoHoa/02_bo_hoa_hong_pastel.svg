@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 450" width="400" height="450">
+  <defs>
+    <style>
+      .wrap-outer { fill: #FAD2E1; }
+      .wrap-inner { fill: #FFF1F5; }
+      .wrap-fold { fill: #F4B8CE; }
+      .foliage { fill: #74A892; }
+      .foliage-light { fill: #9EC5AB; }
+      .ribbon-pink { fill: #E85D88; }
+      .ribbon-pink-dark { fill: #C93B68; }
+    </style>
+    <g id="rose">
+      <circle cx="0" cy="0" r="28" fill="#FF8FA3" />
+      <path d="M-20,-10 C-25,-25 5,-30 18,-15 C28,-2 15,22 -5,22 C-22,22 -25,2 -12,-8 C-2,-15 12,-8 10,4 C8,12 -5,12 -6,3" fill="none" stroke="#C9184A" stroke-width="3.5" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="6" fill="#FF4D6D" />
+    </g>
+    <g id="daisy-small">
+      <ellipse cx="0" cy="-10" rx="3.5" ry="7" fill="#FFFFFF" transform="rotate(0)" />
+      <ellipse cx="0" cy="-10" rx="3.5" ry="7" fill="#FFFFFF" transform="rotate(60)" />
+      <ellipse cx="0" cy="-10" rx="3.5" ry="7" fill="#FFFFFF" transform="rotate(120)" />
+      <ellipse cx="0" cy="-10" rx="3.5" ry="7" fill="#FFFFFF" transform="rotate(180)" />
+      <ellipse cx="0" cy="-10" rx="3.5" ry="7" fill="#FFFFFF" transform="rotate(240)" />
+      <ellipse cx="0" cy="-10" rx="3.5" ry="7" fill="#FFFFFF" transform="rotate(300)" />
+      <circle cx="0" cy="0" r="4.5" fill="#FFD166" />
+    </g>
+  </defs>
+  <!-- Giấy gói sau -->
+  <polygon points="200,330 85,135 200,80 315,135" class="wrap-outer" />
+  <polygon points="200,320 105,145 200,100 295,145" class="wrap-inner" />
+  <!-- Lá bạc hà / eucalyptus -->
+  <g class="foliage">
+    <ellipse cx="130" cy="145" rx="14" ry="8" transform="rotate(-30 130 145)" />
+    <ellipse cx="145" cy="125" rx="13" ry="7" transform="rotate(-20 145 125)" />
+    <ellipse cx="270" cy="145" rx="14" ry="8" transform="rotate(30 270 145)" />
+    <ellipse cx="255" cy="125" rx="13" ry="7" transform="rotate(20 255 125)" />
+    <ellipse cx="200" cy="115" rx="14" ry="8" />
+  </g>
+  <!-- Hoa hồng -->
+  <use href="#rose" transform="translate(155, 175) scale(0.95)" />
+  <use href="#rose" transform="translate(245, 175) scale(0.95)" />
+  <use href="#rose" transform="translate(200, 150) scale(1.05)" />
+  <use href="#rose" transform="translate(175, 220) scale(0.85)" />
+  <use href="#rose" transform="translate(228, 218) scale(0.85)" />
+  <!-- Hoa baby trắng điểm xuyết -->
+  <use href="#daisy-small" transform="translate(130, 195)" />
+  <use href="#daisy-small" transform="translate(272, 192)" />
+  <use href="#daisy-small" transform="translate(200, 192)" />
+  <!-- Giấy gói trước -->
+  <polygon points="200,320 155,415 200,390 245,415" class="wrap-outer" />
+  <polygon points="85,175 190,250 205,330 135,295" class="wrap-fold" />
+  <polygon points="315,175 210,250 195,330 265,295" class="wrap-outer" />
+  <!-- Nơ hồng -->
+  <g transform="translate(200, 320)">
+    <path d="M-4,4 L-35,68 L-20,62 L-12,75 L2,8 Z" class="ribbon-pink-dark" />
+    <path d="M4,4 L35,68 L20,62 L12,75 L-2,8 Z" class="ribbon-pink" />
+    <path d="M0,0 C-38,-25 -52,18 -4,6 Z" class="ribbon-pink" />
+    <path d="M0,0 C38,-25 52,18 4,6 Z" class="ribbon-pink" />
+    <rect x="-8" y="-6" width="16" height="14" rx="5" class="ribbon-pink-dark" />
+  </g>
+</svg>
